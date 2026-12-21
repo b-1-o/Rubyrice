@@ -1,0 +1,10 @@
+[package]
+name = "ruby-shell"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+gtk.workspace = true
+gtk4-layer-shell.workspace = true
+ruby-ui.workspace = true
