@@ -1,0 +1,9 @@
+[package]
+name = "ruby-greeter"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+gtk.workspace = true
+ruby-ui.workspace = true
