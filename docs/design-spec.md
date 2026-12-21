@@ -44,9 +44,10 @@ This document records the agreed product and interaction requirements. Treat it 
 
 ## Weather and calendar
 
-- Cloud icon opens the weather forecast.
-- Calendar interaction is associated with this center clock/weather area.
-- The precise hover + wheel behavior remains an open question and must be confirmed before implementing the gesture.
+- Clicking the cloud icon opens the weather forecast.
+- Hovering the cloud icon and scrolling the mouse wheel toggles between the weather forecast and the calendar.
+- The wheel gesture is a two-state toggle: one scroll direction switches to the other view; scrolling again switches back. Do not use wheel scrolling to change calendar months.
+- Keep the popup anchored near the clock/weather area and use the same neutral glass material.
 
 ## RubyGreeter
 
