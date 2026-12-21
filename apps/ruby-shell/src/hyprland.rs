@@ -13,6 +13,7 @@ use std::{
 pub struct MonitorState {
     pub name: String,
     pub active_workspace: i64,
+    pub focused: bool,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -36,6 +37,11 @@ impl HyprState {
 
     pub fn workspace(&self, id: i64, monitor: &str) -> Option<&WorkspaceState> {
         self.workspaces.iter().find(|item| item.id == id && item.monitor == monitor)
+    }
+
+    pub fn focused_monitor(&self) -> Option<&str> {
+        self.monitors.iter().find(|item| item.focused).map(|item| item.name.as_str())
+            .or_else(|| self.monitors.first().map(|item| item.name.as_str()))
     }
 }
 
@@ -68,6 +74,7 @@ pub fn query_state() -> Result<HyprState, String> {
             name: value.get("name")?.as_str()?.to_string(),
             active_workspace: value.get("activeWorkspace")
                 .and_then(|w| w.get("id")).and_then(Value::as_i64).unwrap_or(0),
+            focused: value.get("focused").and_then(Value::as_bool).unwrap_or(false),
         })
     }).collect();
 
