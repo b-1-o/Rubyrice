@@ -22,7 +22,8 @@ jobs:
             ninja-build \
             libgtk-4-dev \
             libwayland-dev \
-            wayland-protocols
+            wayland-protocols \
+            libdbus-1-dev
 
       - name: Build GTK4 Layer Shell 1.3
         run: |
