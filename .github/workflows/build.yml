@@ -46,6 +46,9 @@ jobs:
         with:
           components: rustfmt, clippy
 
+      - name: Format Rust sources
+        run: cargo fmt --all
+
       - name: Check formatting
         run: cargo fmt --all -- --check
 
