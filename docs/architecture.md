@@ -19,7 +19,7 @@ RubyRice is intended to be a native Wayland desktop layer for Hyprland, not a re
 
 ### RubyShell
 
-The shell owns the top bar, monitor-local workspace indicators, Control Center and lightweight popups. GTK4 Layer Shell is used for surfaces anchored to each Wayland output.
+The shell owns one continuous top bar per monitor, monitor-local workspace indicators, the Super+X quick-settings Control Center and lightweight popups. GTK4 Layer Shell is used for surfaces anchored to each Wayland output.
 
 Current prototype:
 - Creates one top layer surface per GDK monitor.
@@ -40,7 +40,15 @@ Production requirements before enabling greetd:
 - Handle cancellation, failed authentication and repeated attempts.
 - Test under greetd on a separate VT while keeping a working TTY fallback.
 
-### Ruby UI crate
+#### Workspace transition
+
+The whole workspace and its windows must slide horizontally as a page, with fade/disappearance and a restrained transient blur. Hyprland's native `slidefade` workspace animation is the baseline. Blur during the transition is a separate experiment; do not emulate this by sliding only the indicator.
+
+### Control Center
+
+The quick-settings surface is opened with Super+X and provides network, Bluetooth, audio, brightness and notifications. It is distinct from full settings.
+
+## Ruby UI crate
 
 Shared GTK CSS and small reusable primitives. It must not become a second widget framework.
 
@@ -52,6 +60,9 @@ Shared GTK CSS and small reusable primitives. It must not become a second widget
 - Keep text and icon colors inherited from the wallpaper-aware material.
 - Use subtle borders and small radii.
 - Action controls at the bottom of the greeter are icon-only.
+- One continuous top bar, not detached islands.
+- Compact clock format such as `3:15 Mon 21` with selectable 12/24-hour time.
+- Cloud icon opens weather; calendar gesture needs confirmation.
 - No clock capsule or oversized colored buttons.
 - The compositor should provide blur behind the specific RubyRice surface. GTK CSS provides translucent fill and borders.
 
