@@ -45,7 +45,8 @@ pub fn install_base_css() -> Result<(), String> {
         .ok_or_else(|| "No GTK display is available".to_string())?;
 
     let provider = gtk::CssProvider::new();
-    provider.load_from_data(BASE_CSS);
+    let shared_css = format!("{}\n{}", BASE_CSS, include_str!("../../../themes/ruby.css"));
+    provider.load_from_data(&shared_css);
 
     gtk::style_context_add_provider_for_display(
         &display,
