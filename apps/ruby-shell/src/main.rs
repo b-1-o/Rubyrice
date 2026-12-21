@@ -893,11 +893,11 @@ fn main() -> gtk::glib::ExitCode {
                 let focused = hyprland::query_state()
                     .ok()
                     .and_then(|state| state.focused_monitor().map(str::to_string));
-                let selected = command_bars.borrow().iter()
-                    .find(|bar| focused.as_deref() == Some(bar.connector.as_str()))
-                    .or_else(|| command_bars.borrow().first());
-
-                let Some(bar) = selected else {
+                let bars = command_bars.borrow();
+                let selected_index = focused.as_deref()
+                    .and_then(|name| bars.iter().position(|bar| bar.connector == name))
+                    .unwrap_or(0);
+                let Some(bar) = bars.get(selected_index) else {
                     continue;
                 };
 
