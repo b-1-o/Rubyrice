@@ -43,6 +43,8 @@ This document records the agreed product and interaction requirements. Treat it 
 - Open with `Super + X`.
 - It should provide easy-to-understand controls for Wi-Fi/network, Bluetooth, sound/volume, brightness, notifications and related quick system settings.
 - Use a moderately blurred glass surface with enough opacity for readable text. Keep the layout clear and compact rather than cramming many controls together.
+- Follow the supplied visual reference's overall layout and information hierarchy; keep only useful controls and remove redundant explanatory text.
+- The popup's position is stable. Selecting another section changes only its content; it must not jump to the clicked icon or a different screen corner.
 - This surface is separate from the full system settings application; a settings entry may open the full settings UI.
 
 ## Weather and calendar
@@ -51,6 +53,17 @@ This document records the agreed product and interaction requirements. Treat it 
 - Hovering the cloud icon and scrolling the mouse wheel toggles between the weather forecast and the calendar.
 - The wheel gesture is a two-state toggle: one scroll direction switches to the other view; scrolling again switches back. Do not use wheel scrolling to change calendar months.
 - Keep the popup anchored near the clock/weather area and use the same neutral glass material.
+
+
+## Popup dismissal and focus behavior
+
+- Every transient RubyRice surface must close when the user clicks anywhere outside that surface, including clicks on otherwise empty desktop space or another application.
+- This applies to the Control Center (`Super+X`), application launcher (`Super+Space`), weather/calendar popup, notification popup, and other transient panels.
+- Clicking inside the active popup must not dismiss it.
+- Switching from one section to another within a shared popup must keep the popup open, preserve its exact position and dimensions where possible, and replace only the page content.
+- Clicking a different bar trigger while the shared popup is open changes its selected page in place; it must not make the window jump to the trigger's corner.
+- Repeatedly pressing the same launcher/control-center shortcut should toggle the corresponding surface closed.
+- Outside-click handling must use a reliable Wayland input/focus strategy and must not intercept clicks intended for underlying applications.
 
 ## RubyGreeter
 
@@ -70,6 +83,7 @@ This document records the agreed product and interaction requirements. Treat it 
 
 - Preserve all existing user keybindings from the current Hyprland configuration.
 - Add `Super + X` for the Control Center unless the current full keybind inventory reveals an existing conflict. Resolve conflicts explicitly; never silently drop an existing shortcut.
+- Add Super+Space for the application launcher if that is not already the current binding; preserve the user's existing binding if it differs and confirm before changing it.
 - Add Super+Left and Super+Right for horizontal workspace navigation on the focused monitor, while preserving all existing shortcuts.
 - The installer must back up the user's keybind files before migration and provide rollback.
 
