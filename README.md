@@ -22,7 +22,7 @@ A lightweight, personal CachyOS + Hyprland desktop built from native Rust applic
 |---|---|
 | `ruby-ui` | Shared GTK CSS helpers |
 | `ruby-shell` | Multi-monitor layer-shell bar visual prototype |
-| `ruby-greeter` | Wallpaper + glass-card visual preview; authentication is not connected yet |
+| `ruby-greeter` | Centered translucent glass-card preview over the current desktop wallpaper; authentication is not connected yet |
 | CachyOS bootstrap | Installs build prerequisites only |
 | Login/session installer | Not implemented; greetd is deliberately not enabled |
 
@@ -40,13 +40,19 @@ cargo check --workspace
 cargo run -p ruby-shell
 ```
 
-Run the greeter visual preview separately:
+Run each app from its own terminal. The shell stays running after it creates the panel:
 
 ```bash
-RUBYRICE_WALLPAPER="$HOME/Downloads/your-wallpaper.jpg" cargo run -p ruby-greeter
+cargo run -p ruby-shell
 ```
 
-The bar uses the installed GTK4 Layer Shell library. The greeter preview is a normal GTK window so it can be inspected from the existing desktop without changing the display manager.
+In another terminal, open the greeter preview:
+
+```bash
+cargo run -p ruby-greeter
+```
+
+The bar uses the installed GTK4 Layer Shell library. The greeter preview is a small transparent GTK window; it shows the wallpaper already displayed by Hyprland behind the glass surface. For real compositor blur, a narrow Hyprland window rule will be added after the visual prototype is validated.
 
 ## System requirements
 
