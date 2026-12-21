@@ -37,6 +37,18 @@ This document records the agreed product and interaction requirements. Treat it 
 - The indicator is a separate, clear three-position view for the current monitor; its active position follows the monitor's active workspace.
 - Implement and measure the transition using Hyprland's workspace animation API first. Hyprland supports workspace `slidefade`; a transient blur during the transition needs a separate technical prototype and must not be claimed until verified.
 
+
+## Media controls
+
+- Add a contextual media button immediately beside the volume icon in the top bar.
+- Show the button when an MPRIS-compatible application reports an active media session with a track or media item. This includes audio and video players, including supported browser sessions.
+- Clicking the button opens a compact mini-player glass popup.
+- The mini-player provides track/video title, artist or source when available, album/artwork when available, previous, play/pause, next, and a seek/progress control when the player supports seeking.
+- Do not show unsupported controls as active. Respect the player capabilities reported by MPRIS.
+- The mini-player follows the shared stable popup behavior: switching content does not move the popup, and clicking outside closes it.
+- Use the existing D-Bus MPRIS interfaces; do not add a separate always-running media daemon or polling loop.
+- Hide the contextual media button when there is no active media session.
+
 ## Control Center
 
 - This means the quick-settings surface, similar in interaction model to Noctalia's Control Center.
