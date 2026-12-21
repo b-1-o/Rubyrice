@@ -2,3 +2,8 @@
 -- mainMod and bind() must already be defined. Do not replace current binds.
 bind(mainMod .. " + LEFT", hl.dsp.focus({ workspace = "e-1" }))
 bind(mainMod .. " + RIGHT", hl.dsp.focus({ workspace = "e+1" }))
+
+-- RubyShell quick settings and app launcher.
+-- Check the full existing keybind list for conflicts before merging these.
+bind(mainMod .. " + X", hl.dsp.exec_cmd("ruby-shell toggle-control-center"))
+bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("ruby-shell toggle-launcher"))

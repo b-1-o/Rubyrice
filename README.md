@@ -24,7 +24,7 @@ A lightweight, personal CachyOS + Hyprland desktop built from native Rust applic
 | Component | State |
 |---|---|
 | `ruby-ui` | Shared GTK CSS helpers |
-| `ruby-shell` | Multi-monitor layer-shell bar visual prototype |
+| `ruby-shell` | Multi-monitor GTK4 Layer Shell bar with system metrics, workspace IPC, shared quick-settings popover, app launcher command socket, and event-driven MPRIS player |
 | `ruby-greeter` | Centered translucent glass-card preview over the current desktop wallpaper; authentication is not connected yet |
 | CachyOS bootstrap | Installs build prerequisites only |
 | Login/session installer | Not implemented; greetd is deliberately not enabled |
@@ -42,6 +42,8 @@ bash installer/bootstrap-cachyos.sh
 cargo check --workspace
 cargo run -p ruby-shell
 ```
+
+The local command endpoint is created automatically under `$XDG_RUNTIME_DIR/rubyrice/shell.sock`. It accepts `ruby-shell toggle-control-center` and `ruby-shell toggle-launcher` for Hyprland keybindings.
 
 Run each app from its own terminal. The shell stays running after it creates the panel:
 

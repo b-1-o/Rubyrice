@@ -44,9 +44,9 @@ Production requirements before enabling greetd:
 
 The whole workspace and its windows must slide horizontally as a page, with fade/disappearance and a restrained transient blur. Hyprland's native `slidefade` workspace animation is the baseline. Blur during the transition is a separate experiment; do not emulate this by sliding only the indicator.
 
-### Control Center
+### Control Center and launcher
 
-The quick-settings surface is opened with Super+X and provides network, Bluetooth, audio, brightness and notifications. It is distinct from full settings.
+The quick-settings home surface is toggled with Super+X and provides network, Bluetooth, audio, brightness, notifications and media. The application launcher is toggled with Super+Space and lists visible desktop applications using GIO AppInfo. Both are pages on the same per-monitor anchored popover and close through GTK popover autohide when clicked outside.
 
 ## Ruby UI crate
 
