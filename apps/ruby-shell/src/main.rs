@@ -1,3 +1,4 @@
+mod commands;
 mod hyprland;
 mod media;
 mod metrics;
@@ -48,6 +49,8 @@ struct BarWidgets {
     gpu: Label,
     clock: Label,
     workspace_buttons: Vec<Button>,
+    popover: Popover,
+    popup_stack: Stack,
     media: MediaUi,
 }
 
@@ -331,6 +334,101 @@ fn build_media_page(commands: mpsc::Sender<MediaCommand>) -> (GtkBox, MediaUi) {
     )
 }
 
+fn build_launcher_page(popover: &Popover) -> GtkBox {
+    let page = make_page();
+    let search = gtk::SearchEntry::new();
+    search.set_placeholder_text(Some("Search applications"));
+    page.append(&search);
+
+    let scroller = gtk::ScrolledWindow::new();
+    scroller.set_min_content_height(300);
+    scroller.set_max_content_height(420);
+    scroller.set_policy(gtk::PolicyType::Never, gtk::PolicyType::Automatic);
+
+    let list = gtk::ListBox::new();
+    list.set_selection_mode(gtk::SelectionMode::None);
+    list.add_css_class("ruby-launcher-list");
+
+    let mut apps = gtk::gio::AppInfo::all();
+    apps.retain(|app| app.should_show());
+    apps.sort_by_key(|app| app.display_name().to_lowercase());
+
+    let mut rows: Vec<(gtk::ListBoxRow, String)> = Vec::new();
+    for app in apps {
+        let name = app.display_name().to_string();
+        if name.trim().is_empty() {
+            continue;
+        }
+
+        let row = gtk::ListBoxRow::new();
+        let button = Button::with_label(&name);
+        button.set_halign(Align::Fill);
+        button.add_css_class("ruby-launcher-item");
+        let launch_app = app.clone();
+        let popup = popover.clone();
+        button.connect_clicked(move |_| {
+            if let Err(error) = launch_app.launch(
+                &[],
+                None::<&gtk::gio::AppLaunchContext>,
+            ) {
+                eprintln!("RubyShell: cannot launch application: {error}");
+            }
+            popup.popdown();
+        });
+        row.set_child(Some(&button));
+        list.append(&row);
+        rows.push((row, name.to_lowercase()));
+    }
+
+    let filter_rows = rows;
+    search.connect_search_changed(move |entry| {
+        let query = entry.text().to_lowercase();
+        for (row, name) in &filter_rows {
+            row.set_visible(query.is_empty() || name.contains(&query));
+        }
+    });
+
+    scroller.set_child(Some(&list));
+    page.append(&scroller);
+    page
+}
+
+fn build_control_center_page(stack: &Stack) -> GtkBox {
+    let page = make_page();
+    let grid = gtk::Grid::new();
+    grid.set_row_spacing(8);
+    grid.set_column_spacing(8);
+    grid.set_column_homogeneous(true);
+
+    let tiles = [
+        ("network", "network-wireless-symbolic", "Wi-Fi"),
+        ("bluetooth", "bluetooth-symbolic", "Bluetooth"),
+        ("sound", "audio-volume-high-symbolic", "Sound"),
+        ("brightness", "display-brightness-symbolic", "Brightness"),
+        ("notifications", "preferences-system-notifications-symbolic", "Notifications"),
+        ("media", "media-playback-start-symbolic", "Media"),
+    ];
+
+    for (index, (page_name, icon_name, title)) in tiles.into_iter().enumerate() {
+        let button = Button::new();
+        let inner = GtkBox::new(Orientation::Horizontal, 9);
+        let icon = Image::from_icon_name(icon_name);
+        icon.set_pixel_size(18);
+        let label = Label::new(Some(title));
+        label.set_halign(Align::Start);
+        inner.append(&icon);
+        inner.append(&label);
+        button.set_child(Some(&inner));
+        button.add_css_class("ruby-quick-tile");
+        let target = stack.clone();
+        button.connect_clicked(move |_| target.set_visible_child_name(page_name));
+        grid.attach(&button, (index % 2) as i32, (index / 2) as i32, 1, 1);
+    }
+
+    page.append(&grid);
+    page
+}
+
 fn build_popup(
     cloud: &MenuButton,
     media_commands: mpsc::Sender<MediaCommand>,
@@ -355,6 +453,7 @@ fn build_popup(
     stack.set_transition_duration(100);
 
     let nav_items = [
+        ("home", "view-grid-symbolic", "Control Center"),
         ("weather", "weather-few-clouds-symbolic", "Weather"),
         ("calendar", "x-office-calendar-symbolic", "Calendar"),
         ("network", "network-wireless-symbolic", "Wi-Fi"),
@@ -373,6 +472,8 @@ fn build_popup(
         navigation.append(&button);
     }
 
+    stack.add_named(&build_control_center_page(&stack), Some("home"));
+    stack.add_named(&build_launcher_page(&popover), Some("launcher"));
     stack.add_named(&build_weather_page(), Some("weather"));
     stack.add_named(&build_calendar_page(), Some("calendar"));
     stack.add_named(&build_network_page(), Some("network"));
@@ -663,11 +764,23 @@ fn create_bar(
         gpu,
         clock,
         workspace_buttons,
+        popover,
+        popup_stack: stack,
         media: media_ui,
     }
 }
 
 fn main() -> gtk::glib::ExitCode {
+    if let Some(command) = std::env::args().nth(1) {
+        match commands::send(&command) {
+            Ok(()) => std::process::exit(0),
+            Err(error) => {
+                eprintln!("RubyShell: {error}");
+                std::process::exit(1);
+            }
+        }
+    }
+
     let app = Application::builder().application_id(APP_ID).build();
 
     app.connect_activate(|app| {
@@ -685,6 +798,12 @@ fn main() -> gtk::glib::ExitCode {
         let monitor_count = monitors.n_items() as usize;
         if monitor_count == 0 {
             eprintln!("RubyShell: no monitor detected");
+            return;
+        }
+
+        let (shell_command_tx, shell_command_rx) = mpsc::channel();
+        if let Err(error) = commands::start(shell_command_tx) {
+            eprintln!("RubyShell command socket: {error}");
             return;
         }
 
@@ -762,6 +881,48 @@ fn main() -> gtk::glib::ExitCode {
                     .map(|value| format!("GPU {:.0}%", value))
                     .unwrap_or_else(|| "GPU —".to_string()));
                 bar.clock.set_text(&clock_text);
+            }
+            gtk::glib::ControlFlow::Continue
+        });
+
+        // Hotkey commands are handled on GTK's main thread and routed to
+        // the bar on Hyprland's currently focused monitor.
+        let command_bars = bars.clone();
+        gtk::glib::timeout_add_local(Duration::from_millis(80), move || {
+            while let Ok(command) = shell_command_rx.try_recv() {
+                let focused = hyprland::query_state()
+                    .ok()
+                    .and_then(|state| state.focused_monitor().map(str::to_string));
+                let selected = command_bars.borrow().iter()
+                    .find(|bar| focused.as_deref() == Some(bar.connector.as_str()))
+                    .or_else(|| command_bars.borrow().first());
+
+                let Some(bar) = selected else {
+                    continue;
+                };
+
+                match command {
+                    commands::ShellCommand::ToggleControlCenter => {
+                        if bar.popover.is_visible()
+                            && bar.popup_stack.visible_child_name().as_deref() == Some("home")
+                        {
+                            bar.popover.popdown();
+                        } else {
+                            bar.popup_stack.set_visible_child_name("home");
+                            bar.popover.popup();
+                        }
+                    }
+                    commands::ShellCommand::ToggleLauncher => {
+                        if bar.popover.is_visible()
+                            && bar.popup_stack.visible_child_name().as_deref() == Some("launcher")
+                        {
+                            bar.popover.popdown();
+                        } else {
+                            bar.popup_stack.set_visible_child_name("launcher");
+                            bar.popover.popup();
+                        }
+                    }
+                }
             }
             gtk::glib::ControlFlow::Continue
         });
