@@ -22,6 +22,8 @@ This document records the agreed product and interaction requirements. Treat it 
 - Cloud icon opens the weather forecast.
 - The cloud/calendar hover-and-scroll gesture is not fully specified yet; confirm exact behavior before implementation.
 - Right region: network/Wi-Fi, Bluetooth, brightness, audio/volume, notifications and other agreed system status.
+- Show the same complete system-only bar on both monitors; each monitor has its own independent workspace state.
+- Do not show running application icons or task buttons in the bar. Keep it exclusively for system status and controls.
 - All bar surfaces must be per-monitor and adapt to monitor hotplugging.
 
 ## Workspaces
@@ -31,6 +33,7 @@ This document records the agreed product and interaction requirements. Treat it 
 - The desired transition combines horizontal movement, fade/disappearance and a restrained transient blur.
 - The active monitor's workspace direction/state must be independent from other monitors.
 - Reproduce the current keyboard shortcuts rather than silently replacing them. Inventory the existing full keybind configuration before changing it.
+- Add Super+Left and Super+Right for horizontal workspace navigation on the focused monitor, after checking for existing conflicts.
 - The indicator is a separate, clear three-position view for the current monitor; its active position follows the monitor's active workspace.
 - Implement and measure the transition using Hyprland's workspace animation API first. Hyprland supports workspace `slidefade`; a transient blur during the transition needs a separate technical prototype and must not be claimed until verified.
 
@@ -67,6 +70,7 @@ This document records the agreed product and interaction requirements. Treat it 
 
 - Preserve all existing user keybindings from the current Hyprland configuration.
 - Add `Super + X` for the Control Center unless the current full keybind inventory reveals an existing conflict. Resolve conflicts explicitly; never silently drop an existing shortcut.
+- Add Super+Left and Super+Right for horizontal workspace navigation on the focused monitor, while preserving all existing shortcuts.
 - The installer must back up the user's keybind files before migration and provide rollback.
 
 ## Performance and architecture
