@@ -105,7 +105,7 @@ fn activate(app: &Application) {
     }
 }
 
-fn main() -> glib::ExitCode {
+fn main() -> gtk::glib::ExitCode {
     let app = Application::builder().application_id(APP_ID).build();
     app.connect_activate(activate);
     app.run()
