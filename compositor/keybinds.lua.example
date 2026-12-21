@@ -1,0 +1,4 @@
+-- Merge into the existing 43PR Lua-style keybinds file.
+-- mainMod and bind() must already be defined. Do not replace current binds.
+bind(mainMod .. " + LEFT", hl.dsp.focus({ workspace = "e-1" }))
+bind(mainMod .. " + RIGHT", hl.dsp.focus({ workspace = "e+1" }))

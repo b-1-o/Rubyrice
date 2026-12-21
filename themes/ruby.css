@@ -1,62 +1,55 @@
-/* Wallpaper-first neutral glass.
-   The compositor supplies background blur; GTK supplies tint, edge and shape. */
-
-.ruby-bar {
-    min-height: 42px;
-    padding: 0 4px;
+/* Wallpaper-first neutral glass. Hyprland supplies blur behind the shell namespace. */
+.ruby-shell-window { background: transparent; color: rgba(255,255,255,.96); }
+.ruby-glass {
+    min-height: 34px; padding: 0 4px;
+    background-color: rgba(22,22,24,.62);
+    border: 1px solid rgba(255,255,255,.17);
+    border-radius: 13px; color: rgba(255,255,255,.96);
 }
-
-.ruby-bar label {
-    font-size: 12px;
-    font-weight: 500;
+.ruby-bar label { font-size: 11px; font-weight: 550; }
+.ruby-stat { color: rgba(255,255,255,.78); font-variant-numeric: tabular-nums; }
+.ruby-clock { color: rgba(255,255,255,.97); font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.ruby-workspaces { padding: 0 2px; }
+.ruby-workspace {
+    min-width: 24px; min-height: 24px; padding: 0;
+    border: 1px solid transparent; border-radius: 8px;
+    background: transparent; color: rgba(255,255,255,.60);
+    box-shadow: none; font-size: 10px;
 }
-
-.ruby-workspaces {
-    font-size: 13px;
-    letter-spacing: 2px;
-    color: rgba(255, 255, 255, 0.9);
+.ruby-workspace:hover { background-color: rgba(255,255,255,.10); color: white; }
+.ruby-workspace-occupied { color: rgba(255,255,255,.88); }
+.ruby-workspace-active {
+    min-width: 30px; background-color: rgba(255,255,255,.19);
+    border-color: rgba(255,255,255,.20); color: white;
 }
-
-.ruby-clock {
-    font-size: 12px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.94);
+.ruby-icon-button {
+    min-width: 27px; min-height: 27px; padding: 0;
+    border: 1px solid transparent; border-radius: 9px;
+    background: transparent; color: rgba(255,255,255,.88); box-shadow: none;
 }
-
-.ruby-greeter-scrim {
-    background-color: rgba(0, 0, 0, 0.12);
+.ruby-icon-button:hover {
+    background-color: rgba(255,255,255,.12);
+    border-color: rgba(255,255,255,.12);
 }
-
-.ruby-greeter-card {
-    padding: 28px;
-    background-color: rgba(18, 18, 20, 0.28);
-    border-color: rgba(255, 255, 255, 0.19);
-    border-radius: 24px;
+.ruby-popup {
+    padding: 0; background-color: rgba(26,26,28,.92);
+    border: 1px solid rgba(255,255,255,.16); border-radius: 18px;
+    color: rgba(255,255,255,.96);
+    box-shadow: 0 16px 42px rgba(0,0,0,.22);
 }
-
-.ruby-user {
-    font-size: 18px;
-    font-weight: 600;
+.ruby-popup-title { color: rgba(255,255,255,.97); font-size: 15px; font-weight: 650; }
+.ruby-muted { color: rgba(255,255,255,.68); font-size: 12px; }
+.ruby-action-button {
+    min-height: 36px; padding: 0 13px; border: 1px solid rgba(255,255,255,.16);
+    border-radius: 11px; background-color: rgba(255,255,255,.085);
+    color: rgba(255,255,255,.94); box-shadow: none;
 }
-
-.ruby-password {
-    min-height: 44px;
-    padding: 0 13px;
-    border-radius: 13px;
-    background-color: rgba(255, 255, 255, 0.075);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: rgba(255, 255, 255, 0.96);
-    box-shadow: none;
+.ruby-action-button:hover { background-color: rgba(255,255,255,.14); }
+.ruby-popup scale trough { min-height: 5px; border-radius: 99px; background-color: rgba(255,255,255,.18); }
+.ruby-popup scale highlight { border-radius: 99px; background-color: rgba(255,255,255,.82); }
+.ruby-popup scale slider {
+    min-width: 13px; min-height: 13px; border: 1px solid rgba(255,255,255,.40);
+    border-radius: 99px; background-color: rgba(255,255,255,.96); box-shadow: none;
 }
-
-.ruby-password:focus {
-    border-color: rgba(255, 255, 255, 0.32);
-    box-shadow: none;
-}
-
-.ruby-greeter-actions {
-    padding: 8px;
-    border-radius: 18px;
-    background-color: rgba(20, 20, 22, 0.28);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-}
+.ruby-greeter-window { background-color: transparent; color: rgba(255,255,255,.94); }
+.ruby-icon-button:disabled { opacity: .32; }
