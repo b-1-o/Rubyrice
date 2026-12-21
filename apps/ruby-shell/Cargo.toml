@@ -8,7 +8,6 @@ rust-version.workspace = true
 gtk.workspace = true
 gtk4-layer-shell.workspace = true
 ruby-ui.workspace = true
-serde.workspace = true
 serde_json.workspace = true
 chrono.workspace = true
 mpris.workspace = true

@@ -87,12 +87,32 @@ pub fn dispatch_workspace(id: i64) -> Result<(), String> {
     request(&format!("dispatch workspace {id}")).map(|_| ())
 }
 
-/// The current laptop defaults to 1-3 on external displays and 4-6 on eDP.
-/// A single-monitor setup always starts at 1.
-pub fn first_workspace_for(connector: &str, monitor_count: usize) -> i64 {
-    if monitor_count <= 1 { return 1; }
+/// Current RubyRice mapping: internal laptop panels use workspaces 4-6;
+/// external displays use 1-3. The connector rule also works when only the
+/// laptop panel is connected.
+pub fn first_workspace_for(connector: &str) -> i64 {
     let name = connector.to_ascii_lowercase();
     if name.starts_with("edp") || name.starts_with("lvds") { 4 } else { 1 }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::first_workspace_for;
+
+    #[test]
+    fn internal_panel_uses_four_to_six() {
+        assert_eq!(first_workspace_for("eDP-1"), 4);
+    }
+
+    #[test]
+    fn external_panel_uses_one_to_three() {
+        assert_eq!(first_workspace_for("HDMI-A-1"), 1);
+    }
+
+    #[test]
+    fn matching_is_case_insensitive() {
+        assert_eq!(first_workspace_for("EDP-1"), 4);
+    }
 }
 
 pub fn spawn_event_listener(sender: Sender<()>) {

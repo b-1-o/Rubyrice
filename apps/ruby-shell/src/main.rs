@@ -420,7 +420,6 @@ fn create_bar(
     app: &Application,
     monitor: &gtk::gdk::Monitor,
     connector: String,
-    monitor_count: usize,
     media_commands: mpsc::Sender<MediaCommand>,
 ) -> BarWidgets {
     let window = ApplicationWindow::builder()
@@ -463,7 +462,7 @@ fn create_bar(
     start.append(&ram);
     start.append(&gpu);
 
-    let first_workspace = hyprland::first_workspace_for(&connector, monitor_count);
+    let first_workspace = hyprland::first_workspace_for(&connector);
     let workspace_box = GtkBox::new(Orientation::Horizontal, 2);
     workspace_box.add_css_class("ruby-workspaces");
     let mut workspace_buttons = Vec::with_capacity(3);
@@ -502,10 +501,13 @@ fn create_bar(
 
     let (popover, stack, media_ui) = build_popup(&cloud, media_commands);
 
-    cloud.connect_clicked({
+    let cloud_click = gtk::GestureClick::new();
+    cloud_click.set_propagation_phase(gtk::PropagationPhase::Capture);
+    cloud_click.connect_pressed({
         let stack = stack.clone();
-        move |_| { stack.set_visible_child_name("weather"); }
+        move |_, _, _, _| stack.set_visible_child_name("weather")
     });
+    cloud.add_controller(cloud_click);
 
     let scroll = EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
     scroll.connect_scroll({
@@ -635,7 +637,6 @@ fn main() -> gtk::glib::ExitCode {
                 app,
                 &monitor,
                 connector,
-                monitor_count,
                 media_commands.clone(),
             ));
         }
