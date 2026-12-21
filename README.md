@@ -12,6 +12,9 @@ A lightweight, personal CachyOS + Hyprland desktop built from native Rust applic
 - GTK4 for widgets and GTK4 Layer Shell for Wayland panels.
 - Hyprland IPC for monitor/workspace state.
 - Existing user wallpapers; no bundled color theme or unrelated accent colors.
+- One continuous top bar, with time/date and weather centered.
+- Noctalia-style quick settings on Super+X.
+- Three persistent workspaces per monitor with a horizontal slide/fade transition.
 - Neutral translucent glass, with compositor blur limited to RubyRice surfaces.
 - Icon-only system action buttons. No visible text labels under the three greeter power icons.
 - No WebView, Electron, embedded browser, or unnecessary background daemon.
@@ -82,4 +85,4 @@ The eventual installer must:
 5. Test the greeter in a separate VT while retaining TTY recovery.
 6. Add a reversible clean-install profile for CachyOS.
 
-See [docs/architecture.md](docs/architecture.md) for the design and non-goals.
+Read [docs/design-spec.md](docs/design-spec.md) for the agreed visual and interaction requirements. [docs/architecture.md](docs/architecture.md) describes the implementation boundaries.
