@@ -32,7 +32,7 @@ fn activate(app: &Application) {
         .unwrap_or_else(|_| DEFAULT_WALLPAPER.to_string());
 
     let picture = if Path::new(&wallpaper).is_file() {
-        Picture::for_filename(&wallpaper)
+        Picture::for_filename(Path::new(&wallpaper))
     } else {
         eprintln!("RubyGreeter preview: wallpaper not found at {wallpaper}");
         Picture::new()
