@@ -62,7 +62,7 @@ Shared GTK CSS and small reusable primitives. It must not become a second widget
 - Action controls at the bottom of the greeter are icon-only.
 - One continuous top bar, not detached islands.
 - Compact clock format such as `3:15 Mon 21` with selectable 12/24-hour time.
-- Cloud icon opens weather; calendar gesture needs confirmation.
+- Clicking the cloud icon opens weather; hovering it and scrolling toggles between weather and calendar.
 - No clock capsule or oversized colored buttons.
 - The compositor should provide blur behind the specific RubyRice surface. GTK CSS provides translucent fill and borders.
 
