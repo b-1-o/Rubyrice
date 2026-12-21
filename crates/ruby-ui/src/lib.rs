@@ -1,7 +1,5 @@
 //! Shared GTK styling for RubyShell and RubyGreeter.
 
-use gtk::prelude::*;
-
 /// Neutral, wallpaper-first surface styling. Compositor blur is configured
 /// separately in Hyprland; GTK CSS only supplies translucency, edge and shape.
 pub const BASE_CSS: &str = r#"
