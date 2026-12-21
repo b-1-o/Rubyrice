@@ -1,0 +1,62 @@
+/* Wallpaper-first neutral glass.
+   The compositor supplies background blur; GTK supplies tint, edge and shape. */
+
+.ruby-bar {
+    min-height: 42px;
+    padding: 0 4px;
+}
+
+.ruby-bar label {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.ruby-workspaces {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.ruby-clock {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.94);
+}
+
+.ruby-greeter-scrim {
+    background-color: rgba(0, 0, 0, 0.12);
+}
+
+.ruby-greeter-card {
+    padding: 28px;
+    background-color: rgba(18, 18, 20, 0.28);
+    border-color: rgba(255, 255, 255, 0.19);
+    border-radius: 24px;
+}
+
+.ruby-user {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.ruby-password {
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 13px;
+    background-color: rgba(255, 255, 255, 0.075);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.96);
+    box-shadow: none;
+}
+
+.ruby-password:focus {
+    border-color: rgba(255, 255, 255, 0.32);
+    box-shadow: none;
+}
+
+.ruby-greeter-actions {
+    padding: 8px;
+    border-radius: 18px;
+    background-color: rgba(20, 20, 22, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
