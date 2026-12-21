@@ -35,7 +35,7 @@ From a clean CachyOS installation with a working network connection:
 ```bash
 git clone https://github.com/b-1-o/Rubyrice.git
 cd Rubyrice
-./installer/bootstrap-cachyos.sh
+bash installer/bootstrap-cachyos.sh
 cargo check --workspace
 cargo run -p ruby-shell
 ```
