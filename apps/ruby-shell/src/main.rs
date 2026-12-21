@@ -11,7 +11,7 @@ use gtk::{
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use media::{MediaCommand, MediaInfo};
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     process::{Command, Stdio},
     rc::Rc,
     sync::mpsc,
@@ -29,10 +29,15 @@ struct MediaUi {
     title: Label,
     artist: Label,
     play_icon: Image,
+    play_button: Button,
     previous: Button,
     next: Button,
     seek_back: Button,
     seek_forward: Button,
+    progress: Scale,
+    progress_updating: Rc<Cell<bool>>,
+    position_label: Label,
+    duration_label: Label,
 }
 
 struct BarWidgets {
@@ -244,6 +249,32 @@ fn build_media_page(commands: mpsc::Sender<MediaCommand>) -> (GtkBox, MediaUi) {
     page.append(&title);
     page.append(&artist);
 
+    let timeline = GtkBox::new(Orientation::Horizontal, 8);
+    let position_label = Label::new(Some("0:00"));
+    position_label.add_css_class("ruby-time");
+    let duration_label = Label::new(Some("0:00"));
+    duration_label.add_css_class("ruby-time");
+
+    let progress = Scale::with_range(Orientation::Horizontal, 0.0, 1.0, 1.0);
+    progress.set_hexpand(true);
+    progress.set_draw_value(false);
+    progress.set_sensitive(false);
+    progress.add_css_class("ruby-media-progress");
+    let progress_updating = Rc::new(Cell::new(false));
+    let progress_guard = progress_updating.clone();
+    let seek_commands = commands.clone();
+    progress.connect_value_changed(move |scale| {
+        if progress_guard.get() {
+            return;
+        }
+        let _ = seek_commands.send(MediaCommand::SeekTo(scale.value()));
+    });
+
+    timeline.append(&position_label);
+    timeline.append(&progress);
+    timeline.append(&duration_label);
+    page.append(&timeline);
+
     let controls = GtkBox::new(Orientation::Horizontal, 8);
     controls.set_halign(Align::Center);
 
@@ -287,10 +318,15 @@ fn build_media_page(commands: mpsc::Sender<MediaCommand>) -> (GtkBox, MediaUi) {
             title,
             artist,
             play_icon,
+            play_button,
             previous,
             next,
             seek_back,
             seek_forward,
+            progress,
+            progress_updating,
+            position_label,
+            duration_label,
         },
     )
 }
@@ -363,6 +399,17 @@ fn show_page(popover: &Popover, stack: &Stack, page: &str) {
     }
 }
 
+fn format_time(seconds: f64) -> String {
+    let total = if seconds.is_finite() { seconds.max(0.0) as u64 } else { 0 };
+    let minutes = total / 60;
+    let seconds = total % 60;
+    if minutes >= 60 {
+        format!("{}:{:02}:{:02}", minutes / 60, minutes % 60, seconds)
+    } else {
+        format!("{}:{:02}", minutes, seconds)
+    }
+}
+
 fn update_media(ui: &MediaUi, state: Option<&MediaInfo>) {
     let Some(info) = state else {
         ui.trigger.set_visible(false);
@@ -372,7 +419,15 @@ fn update_media(ui: &MediaUi, state: Option<&MediaInfo>) {
         ui.next.set_sensitive(false);
         ui.seek_back.set_sensitive(false);
         ui.seek_forward.set_sensitive(false);
+        ui.play_button.set_sensitive(false);
         ui.play_icon.set_icon_name(Some("media-playback-start-symbolic"));
+        ui.progress.set_sensitive(false);
+        ui.progress_updating.set(true);
+        ui.progress.set_range(0.0, 1.0);
+        ui.progress.set_value(0.0);
+        ui.progress_updating.set(false);
+        ui.position_label.set_text("0:00");
+        ui.duration_label.set_text("0:00");
         return;
     };
 
@@ -384,11 +439,23 @@ fn update_media(ui: &MediaUi, state: Option<&MediaInfo>) {
     ui.next.set_sensitive(info.can_next);
     ui.seek_back.set_sensitive(info.can_seek);
     ui.seek_forward.set_sensitive(info.can_seek);
+    ui.play_button.set_sensitive(info.can_pause || info.can_play);
     ui.play_icon.set_icon_name(Some(if info.playing {
         "media-playback-pause-symbolic"
     } else {
         "media-playback-start-symbolic"
     }));
+
+    let length = info.length_seconds.max(1.0);
+    ui.progress.set_sensitive(info.can_seek && info.length_seconds > 0.0);
+    if !ui.progress.has_focus() {
+        ui.progress_updating.set(true);
+        ui.progress.set_range(0.0, length);
+        ui.progress.set_value(info.position_seconds.clamp(0.0, length));
+        ui.progress_updating.set(false);
+    }
+    ui.position_label.set_text(&format_time(info.position_seconds));
+    ui.duration_label.set_text(&format_time(info.length_seconds));
 }
 
 fn update_workspaces(bar: &BarWidgets, state: &hyprland::HyprState) {
