@@ -1,112 +1,719 @@
+mod hyprland;
+mod media;
+mod metrics;
+
+use chrono::Local;
 use gtk::prelude::*;
-use gtk::{Application, ApplicationWindow, Box as GtkBox, CenterBox, Label, Orientation};
+use gtk::{
+    Align, Application, ApplicationWindow, Box as GtkBox, Button, Calendar, CenterBox,
+    EventControllerScroll, Image, Label, MenuButton, Orientation, Popover, Scale, Stack,
+};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
+use media::{MediaCommand, MediaInfo};
+use std::{
+    cell::RefCell,
+    process::{Command, Stdio},
+    rc::Rc,
+    sync::mpsc,
+    time::Duration,
+};
 
 const APP_ID: &str = "dev.rubyrice.Shell";
 const BAR_NAMESPACE: &str = "ruby-shell-bar";
-const BAR_HEIGHT: i32 = 42;
-const TOP_MARGIN: i32 = 8;
-const SIDE_MARGIN: i32 = 12;
+const BAR_HEIGHT: i32 = 36;
+const BAR_TOP_MARGIN: i32 = 7;
+const BAR_SIDE_MARGIN: i32 = 12;
 
-fn make_group(spacing: i32) -> GtkBox {
-    GtkBox::new(Orientation::Horizontal, spacing)
+struct MediaUi {
+    trigger: Button,
+    title: Label,
+    artist: Label,
+    play_icon: Image,
+    previous: Button,
+    next: Button,
+    seek_back: Button,
+    seek_forward: Button,
 }
 
-fn create_bar(app: &Application, monitor: &gtk::gdk::Monitor, index: u32) {
+struct BarWidgets {
+    connector: String,
+    first_workspace: i64,
+    cpu: Label,
+    ram: Label,
+    gpu: Label,
+    clock: Label,
+    workspace_buttons: Vec<Button>,
+    media: MediaUi,
+}
+
+fn icon_button(icon: &str, tooltip: &str) -> Button {
+    let image = Image::from_icon_name(icon);
+    image.set_pixel_size(16);
+    let button = Button::new();
+    button.set_child(Some(&image));
+    button.add_css_class("ruby-icon-button");
+    button.set_tooltip_text(Some(tooltip));
+    button
+}
+
+fn run_command(program: &str, args: &[&str]) {
+    match Command::new(program).args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn() {
+        Ok(_) => {}
+        Err(error) => eprintln!("RubyShell: {program}: {error}"),
+    }
+}
+
+fn command_output(program: &str, args: &[&str]) -> Option<String> {
+    let output = Command::new(program).args(args).stdin(Stdio::null()).output().ok()?;
+    output.status.success().then(|| String::from_utf8_lossy(&output.stdout).trim().to_string())
+}
+
+fn page_title(text: &str) -> Label {
+    let label = Label::new(Some(text));
+    label.set_halign(Align::Start);
+    label.add_css_class("ruby-popup-title");
+    label
+}
+
+fn muted_label(text: &str) -> Label {
+    let label = Label::new(Some(text));
+    label.set_halign(Align::Start);
+    label.add_css_class("ruby-muted");
+    label
+}
+
+fn make_page() -> GtkBox {
+    let page = GtkBox::new(Orientation::Vertical, 12);
+    page.set_margin_top(16);
+    page.set_margin_bottom(16);
+    page.set_margin_start(18);
+    page.set_margin_end(18);
+    page
+}
+
+fn build_weather_page() -> GtkBox {
+    let page = make_page();
+    page.append(&page_title("Weather"));
+    page.append(&muted_label(
+        "Choose a city in RubyRice settings to enable the forecast.",
+    ));
+    page
+}
+
+fn build_calendar_page() -> GtkBox {
+    let page = make_page();
+    let calendar = Calendar::new();
+    calendar.set_show_heading(true);
+    calendar.set_show_day_names(true);
+    calendar.set_show_week_numbers(false);
+    page.append(&calendar);
+    page
+}
+
+fn build_network_page() -> GtkBox {
+    let page = make_page();
+    page.append(&page_title("Wi-Fi"));
+
+    let wifi_state = command_output("nmcli", &["radio", "wifi"]);
+    let enabled = wifi_state.as_deref() == Some("enabled");
+    let state_text = if enabled { "Wi-Fi enabled" } else if wifi_state.is_some() { "Wi-Fi disabled" } else { "NetworkManager unavailable" };
+    page.append(&muted_label(state_text));
+
+    let toggle = Button::with_label(if enabled { "Turn Wi-Fi off" } else { "Turn Wi-Fi on" });
+    toggle.add_css_class("ruby-action-button");
+    toggle.set_halign(Align::Fill);
+    toggle.set_sensitive(wifi_state.is_some());
+    toggle.connect_clicked(move |_| {
+        run_command("nmcli", &["radio", "wifi", if enabled { "off" } else { "on" }]);
+    });
+    page.append(&toggle);
+
+    if let Some(active) = command_output("nmcli", &["-t", "-f", "active,ssid", "dev", "wifi"]) {
+        if let Some(ssid) = active.lines().find_map(|line| {
+            let (active, name) = line.split_once(':')?;
+            (active == "yes").then_some(name)
+        }) {
+            page.append(&muted_label(&format!("Connected · {ssid}")));
+        }
+    }
+    page
+}
+
+fn build_bluetooth_page() -> GtkBox {
+    let page = make_page();
+    page.append(&page_title("Bluetooth"));
+
+    let status = command_output("bluetoothctl", &["show"]);
+    let enabled = status.as_deref().is_some_and(|value| value.lines().any(|line| line.trim() == "Powered: yes"));
+    page.append(&muted_label(if status.is_some() {
+        if enabled { "Bluetooth enabled" } else { "Bluetooth disabled" }
+    } else {
+        "Bluetooth adapter unavailable"
+    }));
+
+    let toggle = Button::with_label(if enabled { "Turn Bluetooth off" } else { "Turn Bluetooth on" });
+    toggle.add_css_class("ruby-action-button");
+    toggle.set_sensitive(status.is_some());
+    toggle.connect_clicked(move |_| {
+        run_command("bluetoothctl", &["power", if enabled { "off" } else { "on" }]);
+    });
+    page.append(&toggle);
+    page
+}
+
+fn build_sound_page() -> GtkBox {
+    let page = make_page();
+    page.append(&page_title("Sound"));
+
+    let current = command_output("wpctl", &["get-volume", "@DEFAULT_AUDIO_SINK@"])
+        .and_then(|value| value.split_whitespace().nth(1)?.parse::<f64>().ok())
+        .unwrap_or(0.5);
+
+    let volume = Scale::with_range(Orientation::Horizontal, 0.0, 1.5, 0.01);
+    volume.set_hexpand(true);
+    volume.set_draw_value(false);
+    volume.set_value(current);
+    volume.set_sensitive(command_output("wpctl", &["get-volume", "@DEFAULT_AUDIO_SINK@"]).is_some());
+    volume.connect_value_changed(|scale| {
+        let value = format!("{:.2}", scale.value().clamp(0.0, 1.5));
+        run_command("wpctl", &["set-volume", "@DEFAULT_AUDIO_SINK@", &value]);
+    });
+    page.append(&muted_label("Output volume"));
+    page.append(&volume);
+
+    let mute = Button::with_label("Mute / unmute");
+    mute.add_css_class("ruby-action-button");
+    mute.set_halign(Align::Fill);
+    mute.set_sensitive(volume.is_sensitive());
+    mute.connect_clicked(|_| {
+        run_command("wpctl", &["set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]);
+    });
+    page.append(&mute);
+    page
+}
+
+fn build_brightness_page() -> GtkBox {
+    let page = make_page();
+    page.append(&page_title("Brightness"));
+
+    let current = command_output("brightnessctl", &["-m"])
+        .and_then(|value| value.split(',').nth(4)?.trim_end_matches('%').parse::<f64>().ok())
+        .unwrap_or(60.0);
+
+    let brightness = Scale::with_range(Orientation::Horizontal, 1.0, 100.0, 1.0);
+    brightness.set_hexpand(true);
+    brightness.set_draw_value(false);
+    brightness.set_value(current.clamp(1.0, 100.0));
+    brightness.set_sensitive(command_output("brightnessctl", &["-m"]).is_some());
+    brightness.connect_value_changed(|scale| {
+        let value = format!("{:.0}%", scale.value().clamp(1.0, 100.0));
+        run_command("brightnessctl", &["set", &value]);
+    });
+    page.append(&muted_label("Display backlight"));
+    page.append(&brightness);
+    page
+}
+
+fn build_notifications_page() -> GtkBox {
+    let page = make_page();
+    page.append(&page_title("Notifications"));
+    page.append(&muted_label("Do Not Disturb"));
+
+    let available = command_output("makoctl", &["mode"]).is_some();
+    let toggle = Button::with_label("Toggle Do Not Disturb");
+    toggle.add_css_class("ruby-action-button");
+    toggle.set_sensitive(available);
+    toggle.connect_clicked(|_| {
+        run_command("makoctl", &["mode", "-t", "do-not-disturb"]);
+    });
+    page.append(&toggle);
+
+    if !available {
+        page.append(&muted_label("A notification service with a control interface is not installed."));
+    }
+    page
+}
+
+fn build_media_page(commands: mpsc::Sender<MediaCommand>) -> (GtkBox, MediaUi) {
+    let page = make_page();
+
+    let title = page_title("Nothing is playing");
+    title.set_wrap(true);
+    let artist = muted_label("");
+    artist.set_wrap(true);
+    page.append(&title);
+    page.append(&artist);
+
+    let controls = GtkBox::new(Orientation::Horizontal, 8);
+    controls.set_halign(Align::Center);
+
+    let previous = icon_button("media-skip-backward-symbolic", "Previous");
+    let seek_back = icon_button("media-seek-backward-symbolic", "Back 10 seconds");
+    let play_button = icon_button("media-playback-start-symbolic", "Play or pause");
+    let seek_forward = icon_button("media-seek-forward-symbolic", "Forward 10 seconds");
+    let next = icon_button("media-skip-forward-symbolic", "Next");
+    let play_icon = Image::from_icon_name("media-playback-start-symbolic");
+    play_icon.set_pixel_size(16);
+    play_button.set_child(Some(&play_icon));
+
+    previous.set_sensitive(false);
+    seek_back.set_sensitive(false);
+    play_button.set_sensitive(false);
+    seek_forward.set_sensitive(false);
+    next.set_sensitive(false);
+
+    let cmd = commands.clone();
+    previous.connect_clicked(move |_| { let _ = cmd.send(MediaCommand::Previous); });
+    let cmd = commands.clone();
+    seek_back.connect_clicked(move |_| { let _ = cmd.send(MediaCommand::SeekBackward); });
+    let cmd = commands.clone();
+    play_button.connect_clicked(move |_| { let _ = cmd.send(MediaCommand::PlayPause); });
+    let cmd = commands.clone();
+    seek_forward.connect_clicked(move |_| { let _ = cmd.send(MediaCommand::SeekForward); });
+    next.connect_clicked(move |_| { let _ = commands.send(MediaCommand::Next); });
+
+    for button in [&previous, &seek_back, &play_button, &seek_forward, &next] {
+        controls.append(button);
+    }
+    page.append(&controls);
+
+    let media_button = icon_button("media-playback-start-symbolic", "Now playing");
+    media_button.set_visible(false);
+
+    (
+        page,
+        MediaUi {
+            trigger: media_button,
+            title,
+            artist,
+            play_icon,
+            previous,
+            next,
+            seek_back,
+            seek_forward,
+        },
+    )
+}
+
+fn build_popup(
+    cloud: &MenuButton,
+    media_commands: mpsc::Sender<MediaCommand>,
+) -> (Popover, Stack, MediaUi) {
+    let popover = Popover::new();
+    popover.set_autohide(true);
+    popover.set_has_arrow(false);
+    popover.set_position(gtk::PositionType::Bottom);
+    popover.set_width_request(360);
+    popover.add_css_class("ruby-popup");
+
+    let root = GtkBox::new(Orientation::Vertical, 0);
+    let navigation = GtkBox::new(Orientation::Horizontal, 3);
+    navigation.set_halign(Align::Center);
+    navigation.set_margin_top(9);
+    navigation.set_margin_bottom(8);
+    navigation.set_margin_start(8);
+    navigation.set_margin_end(8);
+
+    let stack = Stack::new();
+    stack.set_transition_type(gtk::StackTransitionType::Crossfade);
+    stack.set_transition_duration(100);
+
+    let nav_items = [
+        ("weather", "weather-few-clouds-symbolic", "Weather"),
+        ("calendar", "x-office-calendar-symbolic", "Calendar"),
+        ("network", "network-wireless-symbolic", "Wi-Fi"),
+        ("bluetooth", "bluetooth-symbolic", "Bluetooth"),
+        ("sound", "audio-volume-high-symbolic", "Sound"),
+        ("brightness", "display-brightness-symbolic", "Brightness"),
+        ("notifications", "preferences-system-notifications-symbolic", "Notifications"),
+    ];
+
+    for (name, icon, tooltip) in nav_items {
+        let button = icon_button(icon, tooltip);
+        button.connect_clicked({
+            let stack = stack.clone();
+            move |_| { stack.set_visible_child_name(name); }
+        });
+        navigation.append(&button);
+    }
+
+    stack.add_named(&build_weather_page(), Some("weather"));
+    stack.add_named(&build_calendar_page(), Some("calendar"));
+    stack.add_named(&build_network_page(), Some("network"));
+    stack.add_named(&build_bluetooth_page(), Some("bluetooth"));
+    stack.add_named(&build_sound_page(), Some("sound"));
+    stack.add_named(&build_brightness_page(), Some("brightness"));
+    stack.add_named(&build_notifications_page(), Some("notifications"));
+
+    let (media_page, media_ui) = build_media_page(media_commands);
+    stack.add_named(&media_page, Some("media"));
+
+    root.append(&navigation);
+    root.append(&stack);
+    popover.set_child(Some(&root));
+    cloud.set_popover(Some(&popover));
+
+    (popover, stack, media_ui)
+}
+
+fn show_page(popover: &Popover, stack: &Stack, page: &str) {
+    stack.set_visible_child_name(page);
+    if !popover.is_visible() {
+        popover.popup();
+    }
+}
+
+fn update_media(ui: &MediaUi, state: Option<&MediaInfo>) {
+    let Some(info) = state else {
+        ui.trigger.set_visible(false);
+        ui.title.set_text("Nothing is playing");
+        ui.artist.set_text("");
+        ui.previous.set_sensitive(false);
+        ui.next.set_sensitive(false);
+        ui.seek_back.set_sensitive(false);
+        ui.seek_forward.set_sensitive(false);
+        ui.play_icon.set_icon_name(Some("media-playback-start-symbolic"));
+        return;
+    };
+
+    let has_media = !info.title.trim().is_empty() || !info.identity.trim().is_empty();
+    ui.trigger.set_visible(has_media);
+    ui.title.set_text(if info.title.is_empty() { &info.identity } else { &info.title });
+    ui.artist.set_text(if info.artist.is_empty() { &info.identity } else { &info.artist });
+    ui.previous.set_sensitive(info.can_previous);
+    ui.next.set_sensitive(info.can_next);
+    ui.seek_back.set_sensitive(info.can_seek);
+    ui.seek_forward.set_sensitive(info.can_seek);
+    ui.play_icon.set_icon_name(Some(if info.playing {
+        "media-playback-pause-symbolic"
+    } else {
+        "media-playback-start-symbolic"
+    }));
+}
+
+fn update_workspaces(bar: &BarWidgets, state: &hyprland::HyprState) {
+    let active = state.active_workspace(&bar.connector).unwrap_or(0);
+
+    for (index, button) in bar.workspace_buttons.iter().enumerate() {
+        let id = bar.first_workspace + index as i64;
+        if active == id {
+            button.add_css_class("ruby-workspace-active");
+        } else {
+            button.remove_css_class("ruby-workspace-active");
+        }
+
+        let workspace = state.workspace(id, &bar.connector);
+        if workspace.is_some_and(|entry| entry.windows > 0) {
+            button.add_css_class("ruby-workspace-occupied");
+        } else {
+            button.remove_css_class("ruby-workspace-occupied");
+        }
+        if workspace.is_some_and(|entry| entry.urgent) {
+            button.add_css_class("ruby-workspace-urgent");
+        } else {
+            button.remove_css_class("ruby-workspace-urgent");
+        }
+    }
+}
+
+fn create_bar(
+    app: &Application,
+    monitor: &gtk::gdk::Monitor,
+    connector: String,
+    monitor_count: usize,
+    media_commands: mpsc::Sender<MediaCommand>,
+) -> BarWidgets {
     let window = ApplicationWindow::builder()
         .application(app)
         .title("RubyShell")
         .default_width(1)
         .default_height(BAR_HEIGHT)
+        .decorated(false)
         .build();
 
-    // Layer Shell must be initialized before the GTK window is realized.
     window.init_layer_shell();
     window.set_namespace(Some(BAR_NAMESPACE));
     window.set_monitor(Some(monitor));
     window.set_layer(Layer::Top);
-
     window.set_anchor(Edge::Top, true);
     window.set_anchor(Edge::Left, true);
     window.set_anchor(Edge::Right, true);
-
-    window.set_margin(Edge::Top, TOP_MARGIN);
-    window.set_margin(Edge::Left, SIDE_MARGIN);
-    window.set_margin(Edge::Right, SIDE_MARGIN);
-    window.set_exclusive_zone(BAR_HEIGHT + TOP_MARGIN);
+    window.set_margin(Edge::Top, BAR_TOP_MARGIN);
+    window.set_margin(Edge::Left, BAR_SIDE_MARGIN);
+    window.set_margin(Edge::Right, BAR_SIDE_MARGIN);
+    window.set_exclusive_zone(BAR_HEIGHT + BAR_TOP_MARGIN);
     window.set_keyboard_mode(KeyboardMode::None);
+    window.add_css_class("ruby-shell-window");
 
     let layout = CenterBox::new();
     layout.add_css_class("ruby-glass");
     layout.add_css_class("ruby-bar");
-    layout.set_margin_start(2);
-    layout.set_margin_end(2);
 
-    let start = make_group(16);
-    start.set_margin_start(16);
-    for text in ["CPU  —", "RAM  —"] {
-        let label = Label::new(Some(text));
-        label.add_css_class("ruby-muted");
-        start.append(&label);
+    // Left: system metrics + the three workspaces belonging to this output.
+    let start = GtkBox::new(Orientation::Horizontal, 12);
+    start.set_margin_start(12);
+
+    let cpu = Label::new(Some("CPU —"));
+    cpu.add_css_class("ruby-stat");
+    let ram = Label::new(Some("RAM —"));
+    ram.add_css_class("ruby-stat");
+    let gpu = Label::new(Some("GPU —"));
+    gpu.add_css_class("ruby-stat");
+    start.append(&cpu);
+    start.append(&ram);
+    start.append(&gpu);
+
+    let first_workspace = hyprland::first_workspace_for(&connector, monitor_count);
+    let workspace_box = GtkBox::new(Orientation::Horizontal, 2);
+    workspace_box.add_css_class("ruby-workspaces");
+    let mut workspace_buttons = Vec::with_capacity(3);
+
+    for index in 0..3 {
+        let id = first_workspace + index;
+        let button = Button::with_label(&id.to_string());
+        button.add_css_class("ruby-workspace");
+        button.set_tooltip_text(Some(&format!("Workspace {id}")));
+        button.connect_clicked(move |_| {
+            if let Err(error) = hyprland::dispatch_workspace(id) {
+                eprintln!("RubyShell: cannot switch to workspace {id}: {error}");
+            }
+        });
+        workspace_box.append(&button);
+        workspace_buttons.push(button);
     }
+    start.append(&workspace_box);
 
-    let workspaces = Label::new(Some("●   ○   ○"));
-    workspaces.add_css_class("ruby-workspaces");
-    workspaces.set_tooltip_text(Some("Workspace indicator prototype"));
-
-    let end = make_group(14);
-    end.set_margin_end(16);
-    let monitor_label = Label::new(Some(&format!("DISPLAY {}", index + 1)));
-    monitor_label.add_css_class("ruby-muted");
-    let clock = Label::new(Some("—:—"));
+    // Center: compact time/date and the cloud/calendar control.
+    let center = GtkBox::new(Orientation::Horizontal, 7);
+    center.set_halign(Align::Center);
+    let clock = Label::new(Some("—:— Mon 00"));
     clock.add_css_class("ruby-clock");
-    end.append(&monitor_label);
-    end.append(&clock);
+
+    let cloud_image = Image::from_icon_name("weather-few-clouds-symbolic");
+    cloud_image.set_pixel_size(17);
+    let cloud = MenuButton::new();
+    cloud.set_child(Some(&cloud_image));
+    cloud.set_has_frame(false);
+    cloud.set_always_show_arrow(false);
+    cloud.add_css_class("ruby-icon-button");
+    cloud.set_tooltip_text(Some("Weather · scroll to switch to calendar"));
+    center.append(&clock);
+    center.append(&cloud);
+
+    let (popover, stack, media_ui) = build_popup(&cloud, media_commands);
+
+    cloud.connect_clicked({
+        let stack = stack.clone();
+        move |_| { stack.set_visible_child_name("weather"); }
+    });
+
+    let scroll = EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
+    scroll.connect_scroll({
+        let popover = popover.clone();
+        let stack = stack.clone();
+        move |_, _, dy| {
+            if dy.abs() > 0.0 {
+                let next = if stack.visible_child_name().as_deref() == Some("calendar") {
+                    "weather"
+                } else {
+                    "calendar"
+                };
+                stack.set_visible_child_name(next);
+                if !popover.is_visible() {
+                    popover.popup();
+                }
+            }
+            gtk::glib::Propagation::Stop
+        }
+    });
+    cloud.add_controller(scroll);
+
+    // Right: system controls. All pages are hosted by the same fixed cloud-anchored popover.
+    let end = GtkBox::new(Orientation::Horizontal, 4);
+    end.set_margin_end(12);
+
+    let wifi = icon_button("network-wireless-symbolic", "Wi-Fi");
+    wifi.connect_clicked({
+        let popover = popover.clone();
+        let stack = stack.clone();
+        move |_| show_page(&popover, &stack, "network")
+    });
+
+    let bluetooth = icon_button("bluetooth-symbolic", "Bluetooth");
+    bluetooth.connect_clicked({
+        let popover = popover.clone();
+        let stack = stack.clone();
+        move |_| show_page(&popover, &stack, "bluetooth")
+    });
+
+    let brightness = icon_button("display-brightness-symbolic", "Brightness");
+    brightness.connect_clicked({
+        let popover = popover.clone();
+        let stack = stack.clone();
+        move |_| show_page(&popover, &stack, "brightness")
+    });
+
+    let volume = icon_button("audio-volume-high-symbolic", "Volume");
+    volume.connect_clicked({
+        let popover = popover.clone();
+        let stack = stack.clone();
+        move |_| show_page(&popover, &stack, "sound")
+    });
+
+    media_ui.trigger.connect_clicked({
+        let popover = popover.clone();
+        let stack = stack.clone();
+        move |_| show_page(&popover, &stack, "media")
+    });
+
+    let notifications = icon_button("preferences-system-notifications-symbolic", "Notifications");
+    notifications.connect_clicked({
+        let popover = popover.clone();
+        let stack = stack.clone();
+        move |_| show_page(&popover, &stack, "notifications")
+    });
+
+    end.append(&wifi);
+    end.append(&bluetooth);
+    end.append(&brightness);
+    end.append(&volume);
+    end.append(&media_ui.trigger);
+    end.append(&notifications);
 
     layout.set_start_widget(Some(&start));
-    layout.set_center_widget(Some(&workspaces));
+    layout.set_center_widget(Some(&center));
     layout.set_end_widget(Some(&end));
-
-    window.add_css_class("ruby-shell-window");
     window.set_child(Some(&layout));
     window.present();
-}
 
-fn activate(app: &Application) {
-    if let Err(error) = ruby_ui::install_base_css() {
-        eprintln!("RubyShell: {error}");
-        return;
-    }
-
-    let Some(display) = gtk::gdk::Display::default() else {
-        eprintln!("RubyShell: no Wayland/GTK display found");
-        return;
-    };
-
-    let monitors = display.monitors();
-    let count = monitors.n_items();
-
-    if count == 0 {
-        eprintln!("RubyShell: no monitors detected");
-        return;
-    }
-
-    for index in 0..count {
-        let Some(object) = monitors.item(index) else {
-            continue;
-        };
-
-        let Ok(monitor) = object.downcast::<gtk::gdk::Monitor>() else {
-            eprintln!("RubyShell: could not read monitor {index}");
-            continue;
-        };
-
-        create_bar(app, &monitor, index);
+    BarWidgets {
+        connector,
+        first_workspace,
+        cpu,
+        ram,
+        gpu,
+        clock,
+        workspace_buttons,
+        media: media_ui,
     }
 }
 
 fn main() -> gtk::glib::ExitCode {
     let app = Application::builder().application_id(APP_ID).build();
-    app.connect_activate(activate);
+
+    app.connect_activate(|app| {
+        if let Err(error) = ruby_ui::install_base_css() {
+            eprintln!("RubyShell: {error}");
+            return;
+        }
+
+        let Some(display) = gtk::gdk::Display::default() else {
+            eprintln!("RubyShell: no GTK display available");
+            return;
+        };
+
+        let monitors = display.monitors();
+        let monitor_count = monitors.n_items() as usize;
+        if monitor_count == 0 {
+            eprintln!("RubyShell: no monitor detected");
+            return;
+        }
+
+        let media_bridge = media::start();
+        let media_updates = Rc::new(RefCell::new(media_bridge.updates));
+        let media_commands = media_bridge.commands;
+
+        let mut bars = Vec::new();
+        for index in 0..monitor_count {
+            let Some(object) = monitors.item(index as u32) else { continue; };
+            let Ok(monitor) = object.downcast::<gtk::gdk::Monitor>() else { continue; };
+            let connector = monitor.connector()
+                .map(|value| value.to_string())
+                .unwrap_or_else(|| format!("monitor-{index}"));
+
+            bars.push(create_bar(
+                app,
+                &monitor,
+                connector,
+                monitor_count,
+                media_commands.clone(),
+            ));
+        }
+
+        let bars = Rc::new(RefCell::new(bars));
+        if let Ok(initial_state) = hyprland::query_state() {
+            for bar in bars.borrow().iter() {
+                update_workspaces(bar, &initial_state);
+            }
+        } else {
+            eprintln!("RubyShell: waiting for Hyprland IPC");
+        }
+
+        // Hyprland event socket wakes the UI bridge; the state query happens
+        // only after a relevant event, not on a perpetual shell-out loop.
+        let (event_tx, event_rx) = mpsc::channel();
+        hyprland::spawn_event_listener(event_tx);
+
+        let event_bars = bars.clone();
+        gtk::glib::timeout_add_local(Duration::from_millis(180), move || {
+            let mut changed = false;
+            while event_rx.try_recv().is_ok() {
+                changed = true;
+            }
+            if changed {
+                if let Ok(state) = hyprland::query_state() {
+                    for bar in event_bars.borrow().iter() {
+                        update_workspaces(bar, &state);
+                    }
+                }
+            }
+            gtk::glib::ControlFlow::Continue
+        });
+
+        // One shared low-frequency sampler feeds every output.
+        let mut sampler = metrics::Sampler::default();
+        let metric_bars = bars.clone();
+        let clock_12h = std::env::var("RUBYRICE_CLOCK_FORMAT")
+            .is_ok_and(|value| value.eq_ignore_ascii_case("12h"));
+
+        gtk::glib::timeout_add_seconds_local(1, move || {
+            let metrics = sampler.sample();
+            let now = Local::now();
+            let clock_text = if clock_12h {
+                now.format("%-I:%M %a %d").to_string()
+            } else {
+                now.format("%H:%M %a %d").to_string()
+            };
+
+            for bar in metric_bars.borrow().iter() {
+                bar.cpu.set_text(&metrics.cpu_percent
+                    .map(|value| format!("CPU {:.0}%", value))
+                    .unwrap_or_else(|| "CPU —".to_string()));
+                bar.ram.set_text(&format!("RAM {:.1} GiB", metrics.ram_used_gib));
+                bar.gpu.set_text(&metrics.gpu_percent
+                    .map(|value| format!("GPU {:.0}%", value))
+                    .unwrap_or_else(|| "GPU —".to_string()));
+                bar.clock.set_text(&clock_text);
+            }
+            gtk::glib::ControlFlow::Continue
+        });
+
+        // A tiny local channel bridge moves MPRIS event snapshots onto GTK's
+        // main thread. MPRIS itself waits for D-Bus events on its worker.
+        let media_bars = bars.clone();
+        gtk::glib::timeout_add_local(Duration::from_millis(150), move || {
+            let mut latest = None;
+            while let Ok(update) = media_updates.borrow_mut().try_recv() {
+                latest = Some(update);
+            }
+            if let Some(update) = latest {
+                for bar in media_bars.borrow().iter() {
+                    update_media(&bar.media, update.as_ref());
+                }
+            }
+            gtk::glib::ControlFlow::Continue
+        });
+    });
+
     app.run()
 }
