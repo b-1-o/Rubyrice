@@ -867,7 +867,7 @@ fn create_bar(
     app: &Application,
     monitor: &gtk::gdk::Monitor,
     connector: String,
-    media_commands: mpsc::Sender<MediaCommand>,
+    media_commands: Sender<MediaCommand>,
 ) -> BarWidgets {
     let window = ApplicationWindow::builder()
         .application(app)
