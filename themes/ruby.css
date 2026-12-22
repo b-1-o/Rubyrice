@@ -2,34 +2,35 @@
 .ruby-shell-window { background: transparent; color: rgba(255,255,255,.96); }
 .ruby-glass {
     min-height: 34px; padding: 0 4px;
-    background-color: rgba(22,22,24,.62);
-    border: 1px solid rgba(255,255,255,.17);
-    border-radius: 13px; color: rgba(255,255,255,.96);
+    background-color: rgba(19,19,21,.52);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 15px; color: rgba(255,255,255,.96);
 }
 .ruby-bar label { font-size: 11px; font-weight: 550; }
 .ruby-stat { color: rgba(255,255,255,.78); font-variant-numeric: tabular-nums; }
 .ruby-clock { color: rgba(255,255,255,.97); font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.ruby-workspaces { padding: 0 2px; }
-.ruby-workspace {
-    min-width: 24px; min-height: 24px; padding: 0;
-    border: 1px solid transparent; border-radius: 8px;
-    background: transparent; color: rgba(255,255,255,.60);
-    box-shadow: none; font-size: 10px;
+.ruby-workspaces { padding: 0 3px; min-height: 22px; }
+.ruby-workspace-dot {
+    min-width: 0; min-height: 22px; padding: 0;
+    margin: 0; border: 0; border-radius: 0;
+    background: transparent; box-shadow: none;
 }
-.ruby-workspace:hover { background-color: rgba(255,255,255,.10); color: white; }
-.ruby-workspace-occupied { color: rgba(255,255,255,.88); }
-.ruby-workspace-active {
-    min-width: 30px; background-color: rgba(255,255,255,.19);
-    border-color: rgba(255,255,255,.20); color: white;
+.ruby-workspace-dot:hover,
+.ruby-workspace-dot:active,
+.ruby-workspace-dot:checked {
+    background: transparent; box-shadow: none;
 }
 .ruby-icon-button {
-    min-width: 27px; min-height: 27px; padding: 0;
+    min-width: 29px; min-height: 29px; padding: 0;
     border: 1px solid transparent; border-radius: 9px;
     background: transparent; color: rgba(255,255,255,.88); box-shadow: none;
 }
 .ruby-icon-button:hover {
+    background-color: rgba(255,255,255,.075);
+    border-color: rgba(255,255,255,.10);
+}
+.ruby-icon-button:active {
     background-color: rgba(255,255,255,.12);
-    border-color: rgba(255,255,255,.12);
 }
 .ruby-popup {
     padding: 0; background-color: rgba(26,26,28,.72);
@@ -163,4 +164,29 @@
 }
 .ruby-greeter-icon:disabled {
     opacity: .28;
+}
+
+
+/* Workspace capsules are painted as tiny vector pills; the width is animated in Rust. */
+.ruby-workspace-dot:focus-visible {
+    outline: 1px solid rgba(255,255,255,.38);
+    outline-offset: 1px;
+}
+
+/* Keep the shared status popover compact, low-contrast and wallpaper-first. */
+.ruby-popup {
+    background-color: rgba(20,20,22,.78);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 17px;
+    box-shadow: 0 18px 48px rgba(0,0,0,.30);
+}
+.ruby-quick-tile {
+    min-height: 64px;
+    border-color: rgba(255,255,255,.105);
+    border-radius: 14px;
+    background-color: rgba(255,255,255,.055);
+}
+.ruby-quick-tile:hover {
+    background-color: rgba(255,255,255,.10);
+    border-color: rgba(255,255,255,.17);
 }
