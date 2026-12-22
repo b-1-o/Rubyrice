@@ -98,7 +98,11 @@ pub fn dispatch_workspace(id: i64) -> Result<(), String> {
 }
 
 pub fn adjacent_workspace(first: i64, active: i64, direction: i8) -> i64 {
-    let current_index = active.saturating_sub(first).clamp(0, 2);
+    let current_index = if (first..first.saturating_add(3)).contains(&active) {
+        active - first
+    } else {
+        0
+    };
     let next_index = if direction < 0 {
         (current_index + 2) % 3
     } else {
