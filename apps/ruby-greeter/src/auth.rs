@@ -1,10 +1,11 @@
+use async_channel::Sender;
 use greetd_ipc::{
     codec::SyncCodec, AuthMessageType, ErrorType, Request, Response,
 };
 use std::{
     env,
     os::unix::net::UnixStream,
-    sync::mpsc::{self, Sender},
+    sync::mpsc::{self, Sender as ReplySender},
     thread,
 };
 use zeroize::Zeroize;
@@ -14,7 +15,7 @@ pub enum AuthEvent {
     Prompt {
         message: String,
         secret: bool,
-        answer: Sender<Option<String>>,
+        answer: ReplySender<Option<String>>,
     },
     Notice(String),
     Failed(String),
@@ -37,7 +38,7 @@ fn prompt(
 ) -> Result<(), String> {
     let (answer_tx, answer_rx) = mpsc::channel();
     events
-        .send(AuthEvent::Prompt {
+        .send_blocking(AuthEvent::Prompt {
             message,
             secret,
             answer: answer_tx,
@@ -73,7 +74,7 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
         .name("ruby-greeter-auth".into())
         .spawn(move || {
             if username.trim().is_empty() {
-                let _ = events.send(AuthEvent::Failed("Enter a username.".into()));
+                let _ = events.send_blocking(AuthEvent::Failed("Enter a username.".into()));
                 return;
             }
 
