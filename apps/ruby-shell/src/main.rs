@@ -1162,8 +1162,10 @@ fn bluetooth_tile_status() -> String {
         None => "Adapter unavailable".into(),
         Some(true) => command_output("bluetoothctl", &["devices", "Connected"])
             .and_then(|output| output.lines().next().map(str::to_string))
-            .and_then(|line| line.split_whitespace().skip(2).collect::<Vec<_>>().join(" ").into())
-            .filter(|name: &String| !name.is_empty())
+            .and_then(|line| {
+                let name = line.split_whitespace().skip(2).collect::<Vec<_>>().join(" ");
+                (!name.is_empty()).then_some(name)
+            })
             .map(|name| format!("Connected · {name}"))
             .unwrap_or_else(|| "On · Not connected".into()),
     }
