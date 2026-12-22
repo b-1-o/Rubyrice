@@ -35,7 +35,7 @@ struct MediaUi {
     album: Label,
     artwork: Picture,
     artwork_uri: RefCell<Option<String>>,
-    play_icon: Image,
+    play_icon: DrawingArea,
     play_button: Button,
     previous: Button,
     next: Button,
@@ -375,12 +375,17 @@ fn draw_outline_icon(cr: &gtk::cairo::Context, icon: &str, width: i32, height: i
     }
 }
 
+fn set_outline_icon(area: &DrawingArea, icon: &str) {
+    let name = icon.to_string();
+    area.set_draw_func(move |_, cr, width, height| draw_outline_icon(cr, &name, width, height));
+    area.queue_draw();
+}
+
 fn outline_icon(icon: &str, size: i32) -> DrawingArea {
     let area = DrawingArea::new();
     area.set_content_width(size);
     area.set_content_height(size);
-    let name = icon.to_string();
-    area.set_draw_func(move |_, cr, width, height| draw_outline_icon(cr, &name, width, height));
+    set_outline_icon(&area, icon);
     area
 }
 
@@ -1005,8 +1010,7 @@ fn build_media_page(commands: Sender<MediaCommand>) -> (GtkBox, MediaUi) {
     let play_button = icon_button("media-playback-start-symbolic", "Play or pause");
     let seek_forward = icon_button("media-seek-forward-symbolic", "Forward 10 seconds");
     let next = icon_button("media-skip-forward-symbolic", "Next");
-    let play_icon = Image::from_icon_name("media-playback-start-symbolic");
-    play_icon.set_pixel_size(16);
+    let play_icon = outline_icon("media-playback-start-symbolic", 17);
     play_button.set_child(Some(&play_icon));
 
     previous.set_sensitive(false);
@@ -1293,7 +1297,7 @@ fn update_media(ui: &MediaUi, state: Option<&MediaInfo>) {
         ui.seek_back.set_sensitive(false);
         ui.seek_forward.set_sensitive(false);
         ui.play_button.set_sensitive(false);
-        ui.play_icon.set_icon_name(Some("media-playback-start-symbolic"));
+        set_outline_icon(&ui.play_icon, "media-playback-start-symbolic");
         ui.progress.set_sensitive(false);
         ui.progress_updating.set(true);
         ui.progress.set_range(0.0, 1.0);
@@ -1336,11 +1340,14 @@ fn update_media(ui: &MediaUi, state: Option<&MediaInfo>) {
     ui.seek_back.set_sensitive(info.can_seek);
     ui.seek_forward.set_sensitive(info.can_seek);
     ui.play_button.set_sensitive(info.can_pause || info.can_play);
-    ui.play_icon.set_icon_name(Some(if info.playing {
-        "media-playback-pause-symbolic"
-    } else {
-        "media-playback-start-symbolic"
-    }));
+    set_outline_icon(
+        &ui.play_icon,
+        if info.playing {
+            "media-playback-pause-symbolic"
+        } else {
+            "media-playback-start-symbolic"
+        },
+    );
 
     let length = info.length_seconds.max(1.0);
     ui.progress.set_sensitive(info.can_seek && info.length_seconds > 0.0);
