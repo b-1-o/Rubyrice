@@ -1,90 +1,80 @@
 # RubyRice
 
-A lightweight, personal CachyOS + Hyprland desktop built from native Rust applications.
+A personal CachyOS + Hyprland desktop built from native Rust applications.
 
-**Repository status: early prototype. It is not yet a complete installer and must not be used to replace the current login/session setup.**
+> **Status: experimental.** This repository is not yet a complete clean-install profile. Keep the existing login path and Quickshell available until the target machine has passed the manual validation checklist. Do not enable greetd from this branch yet.
 
-## Goals
+## Design
 
-- Own the desktop shell instead of depending on Quickshell.
-- One small native Rust application for the bar and shell surfaces.
-- A separate greeter application using greetd once its authentication flow is implemented and reviewed.
-- GTK4 for widgets and GTK4 Layer Shell for Wayland panels.
-- Hyprland IPC for monitor/workspace state.
-- Existing user wallpapers; no bundled color theme or unrelated accent colors.
-- One continuous top bar, with time/date and weather centered.
-- Noctalia-style quick settings on Super+X.
-- Three persistent workspaces per monitor with a horizontal slide/fade transition.
-- Neutral translucent glass, with compositor blur limited to RubyRice surfaces.
-- Icon-only system action buttons. No visible text labels under the three greeter power icons.
-- No WebView, Electron, embedded browser, or unnecessary background daemon.
+- Rust applications with GTK4 and GTK4 Layer Shell.
+- Existing wallpaper as the background; neutral, moderately frosted glass; no extra accent colors.
+- One continuous system-only top bar on every connected monitor.
+- Time/date in the center (\`3:15 Mon 21\` or 24-hour equivalent), plus a cloud control.
+- Three monitor-local workspaces, with a full-workspace horizontal transition provided by Hyprland's \`slidefade\`.
+- A single shared quick popup for Control Center, weather, calendar, and media. Switching page keeps the same popup; GTK popover autohide handles outside clicks.
+- Media mini-player next to volume, using MPRIS.
+- No WebView, Electron, embedded JavaScript runtime, or separate media daemon.
 
-## Current components
+See [docs/design-spec.md](docs/design-spec.md) for the agreed interaction contract.
 
-| Component | State |
-|---|---|
-| `ruby-ui` | Shared GTK CSS helpers |
-| `ruby-shell` | Multi-monitor GTK4 Layer Shell bar with system metrics, workspace IPC, shared quick-settings popover, app launcher command socket, and event-driven MPRIS player |
-| `ruby-greeter` | Centered translucent glass-card preview over the current desktop wallpaper; authentication is not connected yet |
-| CachyOS bootstrap | Installs build prerequisites only |
-| Login/session installer | Not implemented; greetd is deliberately not enabled |
+## Current implementation
 
-The previews are deliberately non-destructive. The greeter preview disables login and power controls. Do not configure greetd to launch it yet.
+| Area | Implemented in this branch | Still requires verification or implementation |
+|---|---|---|
+| RubyShell bar | GTK4 Layer Shell window per GDK monitor; hotplug model listener; CPU/RAM, optional GPU busy percentage and battery sampling; compact clock; local workspace indicators | Visual validation on the user's two-monitor layout; hardware-specific GPU telemetry; settings for clock and monitor mapping |
+| Hyprland IPC | Reads monitor/workspace JSON; listens to workspace and monitor events; command socket supports popup toggles and monitor-local previous/next | Merge the supplied keybind fragment only after checking the user's complete existing keybinds |
+| Popups | One cloud-anchored GTK popover with pages for Control Center, weather, calendar, network, Bluetooth, sound, brightness, notifications and media; autohide enabled | Test outside-click behavior on the actual Wayland session; improve live refresh and device selection |
+| Launcher | GIO application list, case-insensitive search, app launch, same shared popover | Keyboard navigation and visual testing |
+| Media | MPRIS active-player discovery, play/pause, previous/next, seek and progress | Artwork rendering and testing with the user's browser/video players |
+| Weather/calendar | Open-Meteo geocoding and current/five-day summary on demand; saved city; wheel toggles weather/calendar | Visual refinement and real network testing |
+| RubyGreeter | Centered GTK glass form; icon-only UEFI/restart/power actions; greetd IPC PAM conversation and fixed Hyprland session command are present in code | Full security review; real greetd test on a separate VT; failure/cancel/retry tests; do not enable greetd yet |
+| CachyOS bootstrap | Installs build dependencies and runtime adapters | Does not install or configure a complete desktop/session |
+| Local build | Builds release binaries and copies them to \`~/.local/bin\` | No systemd services, desktop session, greetd config, automatic keybind migration or rollback installer |
+
+### Important limitations
+
+- The Lua compositor fragment uses the \`hl\` helper API from the 43PR Lua-style configuration. It is not a stock Hyprland Lua API and is not automatically sourced.
+- \`slidefade\` moves the real workspace and its windows. The extra transient blur during the transition is **not implemented**; do not claim it is.
+- Network, Bluetooth, sound and brightness controls currently use command-line adapters (\`nmcli\`, \`bluetoothctl\`, \`wpctl\`, \`brightnessctl\`). Device lists and reliable live-state subscriptions are not complete.
+- The notification page currently exposes Do Not Disturb through \`makoctl\`; it is not a notification-history center.
+- A successful \`cargo check\` does not prove the graphical layout, Layer Shell focus behavior, outside-click dismissal, MPRIS browser integration or greetd login work on the target machine.
 
 ## Build on CachyOS
 
-From a clean CachyOS installation with a working network connection:
+    git clone https://github.com/b-1-o/Rubyrice.git
+    cd Rubyrice
+    bash installer/bootstrap-cachyos.sh
+    cargo fmt --all -- --check
+    cargo check --workspace
+    cargo test --workspace
+    cargo run -p ruby-shell
 
-```bash
-git clone https://github.com/b-1-o/Rubyrice.git
-cd Rubyrice
-bash installer/bootstrap-cachyos.sh
-cargo check --workspace
-cargo run -p ruby-shell
-```
+Run the greeter preview in a second terminal:
 
-The local command endpoint is created automatically under `$XDG_RUNTIME_DIR/rubyrice/shell.sock`. It accepts `ruby-shell toggle-control-center` and `ruby-shell toggle-launcher` for Hyprland keybindings.
+    cargo run -p ruby-greeter
 
-Run each app from its own terminal. The shell stays running after it creates the panel:
+The preview deliberately disables authentication and power actions. Set \`RUBYRICE_WALLPAPER=/path/to/wallpaper\` to preview another local image.
 
-```bash
-cargo run -p ruby-shell
-```
+The shell command endpoint lives at \`$XDG_RUNTIME_DIR/rubyrice/shell.sock\` and accepts:
 
-In another terminal, open the greeter preview:
+- \`ruby-shell toggle-control-center\`
+- \`ruby-shell toggle-launcher\`
+- \`ruby-shell workspace-prev\`
+- \`ruby-shell workspace-next\`
 
-```bash
-cargo run -p ruby-greeter
-```
+The sample 43PR keybind fragment is [compositor/keybinds.lua.example](compositor/keybinds.lua.example). It is not installed automatically. Preserve and inspect the user's existing keybinds before merging it.
 
-Weather uses Open-Meteo and stores the selected city locally in `$XDG_CONFIG_HOME/rubyrice/weather-city` (or `~/.config/rubyrice/weather-city`). The forecast request runs only when the weather page is refreshed. The bar uses the installed GTK4 Layer Shell library. The greeter preview is a small transparent GTK window; it shows the wallpaper already displayed by Hyprland behind the glass surface. For real compositor blur, a narrow Hyprland window rule will be added after the visual prototype is validated.
+## Installation and recovery policy
 
-## System requirements
+The current scripts are developer/bootstrap tools, not a one-command installer. A production installation flow still needs to:
 
-- CachyOS / Arch Linux
-- Hyprland on Wayland
-- Rust stable (workspace minimum: Rust 1.93)
-- GTK4
-- gtk4-layer-shell 1.3 or newer
-- `pkgconf`, `base-devel`, and Git
+1. Support a clean CachyOS installation and install the selected Hyprland session.
+2. Install RubyShell and RubyGreeter with correct permissions and runtime dependencies.
+3. Provide a stock-Hyprland config or explicitly validate the 43PR Lua integration variant.
+4. Safely merge keybindings without overwriting user shortcuts.
+5. Configure a dedicated greeter session and test greetd IPC login on a separate VT.
+6. Keep a TTY login available and never disable the old login path automatically.
+7. Back up every modified file and provide an uninstall/rollback command.
+8. Let the user choose a wallpaper; never put a private wallpaper in this public repository.
 
-## Important safety / recovery design
-
-The eventual installer must:
-1. Back up every file it changes.
-2. Keep a TTY login available.
-3. Never enable greetd until the RubyGreeter authentication and session-launch flow has passed testing.
-4. Never remove the current desktop or display manager automatically.
-5. Provide an uninstall/rollback path.
-6. Keep wallpaper files user-owned and copy only selected assets to system-readable locations when needed.
-
-## Roadmap
-
-1. Build and measure the minimal native bar.
-2. Add monitor-local workspace indicators and Hyprland IPC events.
-3. Add system metrics and controls only when needed.
-4. Finish RubyGreeter's greetd IPC authentication and safe session launch.
-5. Test the greeter in a separate VT while retaining TTY recovery.
-6. Add a reversible clean-install profile for CachyOS.
-
-Read [docs/design-spec.md](docs/design-spec.md) for the agreed visual and interaction requirements. [docs/architecture.md](docs/architecture.md) describes the implementation boundaries.
+Until those checks pass, keep the current display/login manager and Quickshell intact.
