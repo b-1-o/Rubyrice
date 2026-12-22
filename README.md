@@ -25,7 +25,7 @@ See [docs/design-spec.md](docs/design-spec.md) for the agreed interaction contra
 | Hyprland IPC | Reads monitor/workspace JSON; listens to workspace and monitor events; command socket supports popup toggles and monitor-local previous/next | Merge the supplied keybind fragment only after checking the user's complete existing keybinds |
 | Popups | One cloud-anchored GTK popover with pages for Control Center, weather, calendar, network, Bluetooth, sound, brightness, notifications and media; autohide enabled | Test outside-click behavior on the actual Wayland session; improve live refresh and device selection |
 | Launcher | GIO application list, case-insensitive search, focuses on Super+Space, Enter launches first visible result, same shared popover | Arrow-key result navigation and visual testing |
-| Media | MPRIS active-player discovery, play/pause, previous/next, seek and progress | Artwork rendering and testing with the user's browser/video players |
+| Media | MPRIS active-player discovery, play/pause, previous/next, seek, progress, album label and local-file artwork | Remote artwork is intentionally not downloaded; test with the user's browser/video players |
 | Weather/calendar | Open-Meteo geocoding and current/five-day summary on demand; saved city; wheel toggles weather/calendar | Visual refinement and real network testing |
 | RubyGreeter | Centered GTK glass form; icon-only UEFI/restart/power actions; greetd IPC PAM conversation and fixed Hyprland session command are present in code | Full security review; real greetd test on a separate VT; failure/cancel/retry tests; do not enable greetd yet |
 | CachyOS bootstrap | Installs build dependencies and runtime adapters | Does not install or configure a complete desktop/session |
