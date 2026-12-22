@@ -56,7 +56,7 @@ RubyRice is a native Wayland desktop layer for Hyprland, not a replacement compo
 - The bar's contextual media button is hidden when no active media item is available.
 - The mini-player exposes only actions supported by the active player: play/pause, previous/next and seek.
 - Current progress updates use the MPRIS progress tracker at a one-second interval. The UI bridge forwards snapshots to GTK.
-- Artwork URLs are read from metadata but not yet rendered.
+- Local `file://` album artwork is rendered when present; remote artwork URLs remain intentionally unfetched to avoid unexpected network requests.
 
 ## RubyGreeter
 
