@@ -1082,7 +1082,7 @@ fn main() -> gtk::glib::ExitCode {
         let output_bars = bars.clone();
         let output_app = app.clone();
         let output_media_commands = media_commands.clone();
-        monitor_model.connect_items_changed(move |model, _, _, _| {
+        monitors.connect_items_changed(move |model, _, _, _| {
             let mut live_connectors = HashSet::new();
             let mut additions = Vec::new();
 
