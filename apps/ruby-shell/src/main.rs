@@ -8,7 +8,7 @@ use chrono::Local;
 use gtk::prelude::*;
 use gtk::{
     Align, Application, ApplicationWindow, Box as GtkBox, Button, Calendar, CenterBox,
-    DrawingArea, EventControllerMotion, EventControllerScroll, Image, Label, Orientation, Picture,
+    DrawingArea, EventControllerMotion, EventControllerScroll, Label, Orientation, Picture,
     Popover, Scale, Stack,
 };
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
@@ -403,7 +403,7 @@ fn workspace_dot(id: i64) -> WorkspaceDot {
     button.add_css_class("ruby-workspace-dot");
     button.set_tooltip_text(Some(&format!("Workspace {id}")));
 
-    let width = Rc::new(Cell::new(7.0));
+    let width = Rc::new(Cell::new(7.0_f64));
     let active = Rc::new(Cell::new(false));
     let occupied = Rc::new(Cell::new(false));
     let urgent = Rc::new(Cell::new(false));
