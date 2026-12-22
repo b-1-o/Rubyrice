@@ -25,7 +25,18 @@ sudo pacman -Syu --needed \
     pkgconf \
     rustup \
     gtk4 \
-    gtk4-layer-shell
+    gtk4-layer-shell \
+    networkmanager \
+    bluez \
+    bluez-utils \
+    pipewire \
+    pipewire-audio \
+    pipewire-pulse \
+    wireplumber \
+    brightnessctl \
+    mako \
+    adwaita-icon-theme \
+    papirus-icon-theme
 
 if ! command -v rustup >/dev/null 2>&1; then
     echo "rustup installation did not complete." >&2
@@ -44,4 +55,6 @@ rustup component add rust-analyzer || {
 echo
 echo "RubyRice build dependencies are ready."
 echo "Open a new shell or ensure ~/.cargo/bin is on PATH."
+echo "Runtime adapters installed: NetworkManager, BlueZ, PipeWire, brightnessctl and Mako."
+echo "Services are NOT enabled or disabled by this script."
 echo "This script does NOT change Hyprland, greetd, getty, or the display manager."
