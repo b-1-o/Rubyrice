@@ -13,5 +13,14 @@ hl.animation({
     style = "slidefade",
 })
 
+-- Three-finger horizontal trackpad swipe uses Hyprland's native workspace
+-- transition. Hyprland monitor-relative workspace mode keeps each display
+-- on its own configured workspace set.
+hl.gesture({
+    fingers = 3,
+    direction = "horizontal",
+    action = "workspace",
+})
+
 -- One neutral frosted surface per monitor; the namespace is set by RubyShell.
 -- The plain Hyprland config equivalent is in rubyrice-hyprland.conf.

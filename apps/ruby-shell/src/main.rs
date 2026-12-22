@@ -890,8 +890,8 @@ fn main() -> gtk::glib::ExitCode {
         let command_bars = bars.clone();
         gtk::glib::timeout_add_local(Duration::from_millis(80), move || {
             while let Ok(command) = shell_command_rx.try_recv() {
-                let focused = hyprland::query_state()
-                    .ok()
+                let current_state = hyprland::query_state().ok();
+                let focused = current_state.as_ref()
                     .and_then(|state| state.focused_monitor().map(str::to_string));
                 let bars = command_bars.borrow();
                 let selected_index = focused.as_deref()
@@ -920,6 +920,23 @@ fn main() -> gtk::glib::ExitCode {
                         } else {
                             bar.popup_stack.set_visible_child_name("launcher");
                             bar.popover.popup();
+                        }
+                    }
+                    commands::ShellCommand::WorkspacePrevious
+                    | commands::ShellCommand::WorkspaceNext => {
+                        let Some(state) = current_state.as_ref() else {
+                            continue;
+                        };
+                        let first = bar.first_workspace;
+                        let active = state.active_workspace(&bar.connector).unwrap_or(first);
+                        let current_index = (active - first).clamp(0, 2);
+                        let next_index = match command {
+                            commands::ShellCommand::WorkspacePrevious => (current_index + 2) % 3,
+                            commands::ShellCommand::WorkspaceNext => (current_index + 1) % 3,
+                            _ => current_index,
+                        };
+                        if let Err(error) = hyprland::dispatch_workspace(first + next_index) {
+                            eprintln!("RubyShell: workspace navigation failed: {error}");
                         }
                     }
                 }

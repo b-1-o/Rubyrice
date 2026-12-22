@@ -14,6 +14,8 @@ use std::{
 pub enum ShellCommand {
     ToggleControlCenter,
     ToggleLauncher,
+    WorkspacePrevious,
+    WorkspaceNext,
 }
 
 impl ShellCommand {
@@ -21,6 +23,8 @@ impl ShellCommand {
         match value.trim() {
             "toggle-control-center" => Some(Self::ToggleControlCenter),
             "toggle-launcher" => Some(Self::ToggleLauncher),
+            "workspace-prev" => Some(Self::WorkspacePrevious),
+            "workspace-next" => Some(Self::WorkspaceNext),
             _ => None,
         }
     }
@@ -29,6 +33,8 @@ impl ShellCommand {
         match self {
             Self::ToggleControlCenter => "toggle-control-center",
             Self::ToggleLauncher => "toggle-launcher",
+            Self::WorkspacePrevious => "workspace-prev",
+            Self::WorkspaceNext => "workspace-next",
         }
     }
 }
