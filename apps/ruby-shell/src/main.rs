@@ -1139,44 +1139,199 @@ fn build_launcher_page(popover: &Popover) -> (GtkBox, gtk::SearchEntry) {
     (page, search)
 }
 
-fn build_control_center_page(stack: &Stack) -> GtkBox {
+fn wifi_tile_status() -> String {
+    let Some(power) = command_output("nmcli", &["radio", "wifi"]) else {
+        return "NetworkManager unavailable".into();
+    };
+    if power != "enabled" {
+        return "Off".into();
+    }
+
+    command_output("nmcli", &["-t", "-f", "active,ssid", "dev", "wifi"])
+        .and_then(|output| output.lines().find_map(|line| {
+            let (active, name) = line.split_once(':')?;
+            (active == "yes" && !name.is_empty()).then_some(name.to_string())
+        }))
+        .map(|name| format!("Connected · {name}"))
+        .unwrap_or_else(|| "On · Not connected".into())
+}
+
+fn bluetooth_tile_status() -> String {
+    match bluetooth_powered() {
+        Some(false) => "Off".into(),
+        None => "Adapter unavailable".into(),
+        Some(true) => command_output("bluetoothctl", &["devices", "Connected"])
+            .and_then(|output| output.lines().next().map(str::to_string))
+            .and_then(|line| line.split_whitespace().skip(2).collect::<Vec<_>>().join(" ").into())
+            .filter(|name: &String| !name.is_empty())
+            .map(|name| format!("Connected · {name}"))
+            .unwrap_or_else(|| "On · Not connected".into()),
+    }
+}
+
+fn quick_status_tile(
+    title: &str,
+    status: &str,
+    icon: &str,
+    active: bool,
+) -> (Button, Label) {
+    let button = Button::new();
+    button.add_css_class("ruby-quick-tile");
+    if active {
+        button.add_css_class("ruby-quick-tile-active");
+    }
+
+    let content = GtkBox::new(Orientation::Vertical, 8);
+    let icon_row = GtkBox::new(Orientation::Horizontal, 8);
+    let glyph = outline_icon(icon, 19);
+    let heading = Label::new(Some(title));
+    heading.set_halign(Align::Start);
+    heading.add_css_class("ruby-tile-title");
+    icon_row.append(&glyph);
+    icon_row.append(&heading);
+
+    let state = muted_label(status);
+    state.add_css_class("ruby-tile-state");
+    state.set_halign(Align::Start);
+    state.set_ellipsize(gtk::pango::EllipsizeMode::End);
+
+    content.append(&icon_row);
+    content.append(&state);
+    button.set_child(Some(&content));
+
+    (button, state)
+}
+
+fn build_control_center_page() -> GtkBox {
     let page = make_page();
+    page.set_spacing(14);
+    page.append(&page_title("CONTROL CENTER"));
+
     let grid = gtk::Grid::new();
     grid.set_row_spacing(8);
     grid.set_column_spacing(8);
     grid.set_column_homogeneous(true);
 
-    let tiles = [
-        ("network", "network-wireless-symbolic", "Wi-Fi"),
-        ("bluetooth", "bluetooth-symbolic", "Bluetooth"),
-        ("sound", "audio-volume-high-symbolic", "Sound"),
-        ("brightness", "display-brightness-symbolic", "Brightness"),
-        ("notifications", "preferences-system-notifications-symbolic", "Notifications"),
-        ("media", "media-playback-start-symbolic", "Media"),
-    ];
-
-    for (index, (page_name, icon_name, title)) in tiles.into_iter().enumerate() {
-        let button = Button::new();
-        let inner = GtkBox::new(Orientation::Horizontal, 9);
-        let icon = outline_icon(icon_name, 19);
-        let label = Label::new(Some(title));
-        label.set_halign(Align::Start);
-        inner.append(&icon);
-        inner.append(&label);
-        button.set_child(Some(&inner));
-        button.add_css_class("ruby-quick-tile");
-        let target = stack.downgrade();
-        button.connect_clicked(move |_| {
-            if let Some(stack) = target.upgrade() {
-                stack.set_visible_child_name(page_name);
+    let wifi_power = command_output("nmcli", &["radio", "wifi"]);
+    let wifi_enabled = wifi_power.as_deref() == Some("enabled");
+    let (wifi, wifi_state) = quick_status_tile(
+        "Wi-Fi",
+        &wifi_tile_status(),
+        "network-wireless-symbolic",
+        wifi_enabled,
+    );
+    wifi.set_sensitive(wifi_power.is_some());
+    {
+        let state = wifi_state.clone();
+        let tile = wifi.clone();
+        wifi.connect_clicked(move |_| {
+            let Some(current) = command_output("nmcli", &["radio", "wifi"]) else {
+                state.set_text("NetworkManager unavailable");
+                tile.set_sensitive(false);
+                return;
+            };
+            let target = if current == "enabled" { "off" } else { "on" };
+            if !command_status("nmcli", &["radio", "wifi", target]) {
+                state.set_text("Could not change Wi-Fi state");
+                return;
+            }
+            let enabled = command_output("nmcli", &["radio", "wifi"])
+                .is_some_and(|value| value == "enabled");
+            state.set_text(&wifi_tile_status());
+            if enabled {
+                tile.add_css_class("ruby-quick-tile-active");
+            } else {
+                tile.remove_css_class("ruby-quick-tile-active");
             }
         });
-        grid.attach(&button, (index % 2) as i32, (index / 2) as i32, 1, 1);
     }
 
+    let bt_power = bluetooth_powered();
+    let (bluetooth, bluetooth_state) = quick_status_tile(
+        "Bluetooth",
+        &bluetooth_tile_status(),
+        "bluetooth-symbolic",
+        bt_power == Some(true),
+    );
+    bluetooth.set_sensitive(bt_power.is_some());
+    {
+        let state = bluetooth_state.clone();
+        let tile = bluetooth.clone();
+        bluetooth.connect_clicked(move |_| {
+            let Some(current) = bluetooth_powered() else {
+                state.set_text("Bluetooth adapter unavailable");
+                tile.set_sensitive(false);
+                return;
+            };
+            let target = if current { "off" } else { "on" };
+            if !command_status("bluetoothctl", &["power", target]) {
+                state.set_text("Could not change Bluetooth state");
+                return;
+            }
+            let enabled = bluetooth_powered().unwrap_or(current);
+            state.set_text(&bluetooth_tile_status());
+            if enabled {
+                tile.add_css_class("ruby-quick-tile-active");
+            } else {
+                tile.remove_css_class("ruby-quick-tile-active");
+            }
+        });
+    }
+
+    grid.attach(&wifi, 0, 0, 1, 1);
+    grid.attach(&bluetooth, 1, 0, 1, 1);
     page.append(&grid);
+
+    let sound_section = GtkBox::new(Orientation::Vertical, 8);
+    sound_section.add_css_class("ruby-control-section");
+    let sound_header = GtkBox::new(Orientation::Horizontal, 8);
+    let sound_icon = outline_icon("audio-volume-high-symbolic", 17);
+    let sound_title = Label::new(Some("Sound"));
+    sound_title.add_css_class("ruby-tile-title");
+    sound_title.set_halign(Align::Start);
+    sound_title.set_hexpand(true);
+    let volume_value = Label::new(Some("—"));
+    volume_value.add_css_class("ruby-muted");
+    sound_header.append(&sound_icon);
+    sound_header.append(&sound_title);
+    sound_header.append(&volume_value);
+
+    let current_volume = command_output("wpctl", &["get-volume", "@DEFAULT_AUDIO_SINK@"])
+        .and_then(|value| value.split_whitespace().nth(1)?.parse::<f64>().ok());
+    let volume = Scale::with_range(Orientation::Horizontal, 0.0, 1.5, 0.01);
+    volume.set_hexpand(true);
+    volume.set_draw_value(false);
+    volume.set_value(current_volume.unwrap_or(0.5).clamp(0.0, 1.5));
+    volume.set_sensitive(current_volume.is_some());
+    volume_value.set_text(&current_volume
+        .map(|value| format!("{:.0}%", value * 100.0))
+        .unwrap_or_else(|| "Unavailable".into()));
+
+    let value_label = volume_value.clone();
+    volume.connect_value_changed(move |scale| {
+        let value = scale.value().clamp(0.0, 1.5);
+        value_label.set_text(&format!("{:.0}%", value * 100.0));
+        let command_value = format!("{value:.2}");
+        run_command("wpctl", &["set-volume", "@DEFAULT_AUDIO_SINK@", &command_value]);
+    });
+
+    let mute = icon_button("audio-volume-muted-symbolic", "Mute or unmute");
+    mute.set_sensitive(volume.is_sensitive());
+    mute.connect_clicked(|_| {
+        run_command("wpctl", &["set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]);
+    });
+
+    let sound_controls = GtkBox::new(Orientation::Horizontal, 9);
+    sound_controls.append(&volume);
+    sound_controls.append(&mute);
+    sound_section.append(&sound_header);
+    sound_section.append(&sound_controls);
+    sound_section.append(&muted_label("Default output"));
+    page.append(&sound_section);
+
     page
 }
+
 
 fn build_popup(media_commands: Sender<MediaCommand>) -> (Popover, Stack, MediaUi, gtk::SearchEntry) {
     let popover = Popover::new();
@@ -1220,7 +1375,7 @@ fn build_popup(media_commands: Sender<MediaCommand>) -> (Popover, Stack, MediaUi
         navigation.append(&button);
     }
 
-    stack.add_named(&build_control_center_page(&stack), Some("home"));
+    stack.add_named(&build_control_center_page(), Some("home"));
     let (launcher_page, launcher_search) = build_launcher_page(&popover);
     stack.add_named(&launcher_page, Some("launcher"));
     stack.add_named(&build_weather_page(), Some("weather"));
