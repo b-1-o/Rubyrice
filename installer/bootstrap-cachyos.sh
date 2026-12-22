@@ -57,6 +57,6 @@ rustup component add rust-analyzer || {
 echo
 echo "RubyRice build dependencies are ready."
 echo "Open a new shell or ensure ~/.cargo/bin is on PATH."
-echo "Runtime adapters installed: NetworkManager, BlueZ, PipeWire, brightnessctl and Mako."
+echo "Runtime adapters installed: NetworkManager, BlueZ, PipeWire, brightnessctl, Mako and intel_gpu_top (when permissions allow)."
 echo "Services are NOT enabled or disabled by this script."
 echo "This script does NOT change Hyprland, greetd, getty, or the display manager."
