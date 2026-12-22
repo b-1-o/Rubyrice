@@ -59,6 +59,7 @@ struct BarWidgets {
     workspace_buttons: Vec<Button>,
     popover: Popover,
     popup_stack: Stack,
+    launcher_search: gtk::SearchEntry,
     media: MediaUi,
 }
 
@@ -629,7 +630,7 @@ fn build_media_page(commands: Sender<MediaCommand>) -> (GtkBox, MediaUi) {
     )
 }
 
-fn build_launcher_page(popover: &Popover) -> GtkBox {
+fn build_launcher_page(popover: &Popover) -> (GtkBox, gtk::SearchEntry) {
     let page = make_page();
     let search = gtk::SearchEntry::new();
     search.set_placeholder_text(Some("Search applications"));
@@ -685,9 +686,27 @@ fn build_launcher_page(popover: &Popover) -> GtkBox {
         }
     });
 
+    let activate_list = list.clone();
+    search.connect_activate(move |_| {
+        let mut child = activate_list.first_child();
+        while let Some(widget) = child {
+            child = widget.next_sibling();
+            if !widget.is_visible() {
+                continue;
+            }
+            let Ok(row) = widget.downcast::<gtk::ListBoxRow>() else {
+                continue;
+            };
+            if let Some(button) = row.child().and_then(|child| child.downcast::<Button>().ok()) {
+                button.emit_clicked();
+                break;
+            }
+        }
+    });
+
     scroller.set_child(Some(&list));
     page.append(&scroller);
-    page
+    (page, search)
 }
 
 fn build_control_center_page(stack: &Stack) -> GtkBox {
@@ -733,7 +752,7 @@ fn build_control_center_page(stack: &Stack) -> GtkBox {
 fn build_popup(
     cloud: &MenuButton,
     media_commands: Sender<MediaCommand>,
-) -> (Popover, Stack, MediaUi) {
+) -> (Popover, Stack, MediaUi, gtk::SearchEntry) {
     let popover = Popover::new();
     popover.set_autohide(true);
     popover.set_has_arrow(false);
@@ -776,7 +795,8 @@ fn build_popup(
     }
 
     stack.add_named(&build_control_center_page(&stack), Some("home"));
-    stack.add_named(&build_launcher_page(&popover), Some("launcher"));
+    let (launcher_page, launcher_search) = build_launcher_page(&popover);
+    stack.add_named(&launcher_page, Some("launcher"));
     stack.add_named(&build_weather_page(), Some("weather"));
     stack.add_named(&build_calendar_page(), Some("calendar"));
     stack.add_named(&build_network_page(), Some("network"));
@@ -793,7 +813,7 @@ fn build_popup(
     popover.set_child(Some(&root));
     cloud.set_popover(Some(&popover));
 
-    (popover, stack, media_ui)
+    (popover, stack, media_ui, launcher_search)
 }
 
 fn show_page(popover: &Popover, stack: &Stack, page: &str) {
@@ -998,7 +1018,7 @@ fn create_bar(
     center.append(&clock);
     center.append(&cloud);
 
-    let (popover, stack, media_ui) = build_popup(&cloud, media_commands);
+    let (popover, stack, media_ui, launcher_search) = build_popup(&cloud, media_commands);
 
     let cloud_click = gtk::GestureClick::new();
     cloud_click.set_propagation_phase(gtk::PropagationPhase::Capture);
@@ -1112,6 +1132,7 @@ fn create_bar(
         workspace_buttons,
         popover,
         popup_stack: stack,
+        launcher_search,
         media: media_ui,
     }
 }
@@ -1355,8 +1376,10 @@ fn main() -> gtk::glib::ExitCode {
                         {
                             bar.popover.popdown();
                         } else {
+                            bar.launcher_search.set_text("");
                             bar.popup_stack.set_visible_child_name("launcher");
                             bar.popover.popup();
+                            bar.launcher_search.grab_focus();
                         }
                     }
                     commands::ShellCommand::WorkspacePrevious
