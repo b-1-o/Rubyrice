@@ -24,9 +24,9 @@ use std::{
 
 const APP_ID: &str = "dev.rubyrice.Shell";
 const BAR_NAMESPACE: &str = "ruby-shell-bar";
-const BAR_HEIGHT: i32 = 36;
-const BAR_TOP_MARGIN: i32 = 7;
-const BAR_SIDE_MARGIN: i32 = 12;
+const BAR_HEIGHT: i32 = 30;
+const BAR_TOP_MARGIN: i32 = 0;
+const BAR_SIDE_MARGIN: i32 = 0;
 
 struct MediaUi {
     trigger: Button,
@@ -51,9 +51,9 @@ struct BarWidgets {
     window: ApplicationWindow,
     connector: String,
     first_workspace: i64,
-    cpu: Label,
-    ram: Label,
-    gpu: Label,
+    cpu: MetricRing,
+    ram: MetricRing,
+    gpu: MetricRing,
     battery_icon: DrawingArea,
     battery_label: Label,
     clock: Label,
@@ -62,6 +62,60 @@ struct BarWidgets {
     popup_stack: Stack,
     launcher_search: gtk::SearchEntry,
     media: MediaUi,
+}
+
+struct MetricRing {
+    area: DrawingArea,
+    value: Rc<Cell<f64>>,
+}
+
+impl MetricRing {
+    fn set(&self, percent: Option<f64>, tooltip: String) {
+        self.value.set(percent.unwrap_or(0.0).clamp(0.0, 100.0) / 100.0);
+        self.area.set_tooltip_text(Some(&tooltip));
+        self.area.queue_draw();
+    }
+}
+
+fn draw_metric_ring(cr: &gtk::cairo::Context, icon: &str, level: f64, width: i32, height: i32) {
+    use std::f64::consts::TAU;
+
+    let cx = width as f64 / 2.0;
+    let cy = height as f64 / 2.0;
+    let radius = width.min(height) as f64 * 0.39;
+    cr.set_line_width(1.25);
+    cr.set_line_cap(gtk::cairo::LineCap::Round);
+    cr.set_source_rgba(1.0, 1.0, 1.0, 0.18);
+    cr.arc(cx, cy, radius, 0.0, TAU);
+    cr.stroke().ok();
+
+    if level > 0.001 {
+        cr.set_source_rgba(0.94, 0.95, 0.97, 0.88);
+        cr.arc(cx, cy, radius, -std::f64::consts::FRAC_PI_2,
+               -std::f64::consts::FRAC_PI_2 + TAU * level.min(1.0));
+        cr.stroke().ok();
+    }
+
+    let glyph_size = width.min(height) as f64 * 0.58;
+    cr.save().ok();
+    cr.translate((width as f64 - glyph_size) / 2.0, (height as f64 - glyph_size) / 2.0);
+    cr.scale(glyph_size / 24.0, glyph_size / 24.0);
+    draw_outline_icon(cr, icon, 24, 24);
+    cr.restore().ok();
+}
+
+fn metric_ring(icon: &str) -> MetricRing {
+    let area = DrawingArea::new();
+    area.set_content_width(22);
+    area.set_content_height(22);
+    area.add_css_class("ruby-metric-ring");
+    let value = Rc::new(Cell::new(0.0));
+    let draw_value = value.clone();
+    let icon = icon.to_string();
+    area.set_draw_func(move |_, cr, width, height| {
+        draw_metric_ring(cr, &icon, draw_value.get(), width, height);
+    });
+    MetricRing { area, value }
 }
 
 struct WorkspaceDot {
@@ -262,6 +316,42 @@ fn draw_outline_icon(cr: &gtk::cairo::Context, icon: &str, width: i32, height: i
             cr.move_to(12.0, 8.0);
             cr.line_to(15.0, 12.0);
             cr.line_to(12.0, 16.0);
+            cr.stroke().ok();
+        }
+        "cpu" => {
+            cr.rectangle(7.0, 7.0, 10.0, 10.0);
+            for point in [9.0, 12.0, 15.0] {
+                cr.move_to(point, 4.0);
+                cr.line_to(point, 7.0);
+                cr.move_to(point, 17.0);
+                cr.line_to(point, 20.0);
+                cr.move_to(4.0, point);
+                cr.line_to(7.0, point);
+                cr.move_to(17.0, point);
+                cr.line_to(20.0, point);
+            }
+            cr.stroke().ok();
+        }
+        "ram" => {
+            cr.rectangle(3.5, 8.0, 17.0, 8.0);
+            cr.stroke().ok();
+            for point in [7.0, 11.0, 15.0, 19.0] {
+                cr.move_to(point, 10.0);
+                cr.line_to(point, 14.0);
+                cr.move_to(point, 16.0);
+                cr.line_to(point, 19.0);
+            }
+            cr.stroke().ok();
+        }
+        "gpu" => {
+            cr.rectangle(5.0, 5.0, 14.0, 14.0);
+            cr.rectangle(9.0, 9.0, 6.0, 6.0);
+            for point in [8.0, 12.0, 16.0] {
+                cr.move_to(point, 2.5);
+                cr.line_to(point, 5.0);
+                cr.move_to(point, 19.0);
+                cr.line_to(point, 21.5);
+            }
             cr.stroke().ok();
         }
         "battery-full-symbolic" | "battery-good-symbolic" | "battery-medium-symbolic"
@@ -1319,15 +1409,13 @@ fn create_bar(
     let start = GtkBox::new(Orientation::Horizontal, 12);
     start.set_margin_start(12);
 
-    let cpu = Label::new(Some("CPU —"));
-    cpu.add_css_class("ruby-stat");
-    let ram = Label::new(Some("RAM —"));
-    ram.add_css_class("ruby-stat");
-    let gpu = Label::new(Some("GPU —"));
-    gpu.add_css_class("ruby-stat");
-    start.append(&cpu);
-    start.append(&ram);
-    start.append(&gpu);
+    let cpu = metric_ring("cpu");
+    let ram = metric_ring("ram");
+    let gpu = metric_ring("gpu");
+    start.set_spacing(10);
+    start.append(&cpu.area);
+    start.append(&ram.area);
+    start.append(&gpu.area);
 
     let first_workspace = hyprland::first_workspace_for(&connector);
     let workspace_box = GtkBox::new(Orientation::Horizontal, 2);
@@ -1652,17 +1740,27 @@ fn main() -> gtk::glib::ExitCode {
             };
 
             for bar in metric_bars.borrow().iter() {
-                bar.cpu.set_text(&metrics.cpu_percent
-                    .map(|value| format!("CPU {:.0}%", value))
-                    .unwrap_or_else(|| "CPU —".to_string()));
-                bar.ram.set_text(&format!("RAM {:.1} GiB", metrics.ram_used_gib));
-                bar.ram.set_tooltip_text(Some(&format!(
-                    "{:.1} GiB used of {:.1} GiB total",
-                    metrics.ram_used_gib, metrics.ram_total_gib
-                )));
-                bar.gpu.set_text(&metrics.gpu_percent
-                    .map(|value| format!("GPU {:.0}%", value))
-                    .unwrap_or_else(|| "GPU —".to_string()));
+                bar.cpu.set(
+                    metrics.cpu_percent,
+                    metrics.cpu_percent
+                        .map(|value| format!("CPU usage: {value:.0}%"))
+                        .unwrap_or_else(|| "CPU usage unavailable".to_string()),
+                );
+                let ram_percent = (metrics.ram_total_gib > 0.0)
+                    .then_some(metrics.ram_used_gib / metrics.ram_total_gib * 100.0);
+                bar.ram.set(
+                    ram_percent,
+                    format!(
+                        "Memory: {:.1} / {:.1} GiB",
+                        metrics.ram_used_gib, metrics.ram_total_gib
+                    ),
+                );
+                bar.gpu.set(
+                    metrics.gpu_percent,
+                    metrics.gpu_percent
+                        .map(|value| format!("GPU usage: {value:.0}%"))
+                        .unwrap_or_else(|| "GPU usage unavailable".to_string()),
+                );
                 bar.clock.set_text(&clock_text);
 
                 match metrics.battery_percent {
