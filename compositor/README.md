@@ -1,15 +1,28 @@
 # Hyprland integration
 
-This directory will hold the minimal RubyRice Hyprland configuration fragments.
+This directory contains optional compositor fragments. Nothing is installed or sourced automatically.
 
-Nothing here is installed or sourced automatically yet.
+## Stock Hyprland
 
-The first RubyShell prototype uses the GTK4 Layer Shell namespace:
+\`rubyrice-hyprland.conf\` contains only a targeted Layer Shell blur rule for the \`ruby-shell-bar\` namespace. Merge it into a stock Hyprland configuration manually after checking for existing rules.
 
-```text
-ruby-shell-bar
-```
+Hyprland's native workspace \`slidefade\` animation is configured in the user's existing animation settings. The transient blur synchronized to a workspace transition is not implemented.
 
-After the bar is visually and functionally validated, add a narrow Hyprland rule for this namespace to provide compositor-side blur. Do not enable a global blur rule just for RubyRice.
+## 43PR Lua-style configuration
 
-Monitor names and positions must be detected or configured explicitly; do not hard-code the current laptop's `HDMI-A-1` and `eDP-1` names into the reusable installer.
+\`rubyrice-hyprland.lua\` and \`keybinds.lua.example\` use the custom \`hl\` helper API from the 43PR Lua-style dotfiles. They are **not stock Hyprland Lua APIs** and must only be loaded in a configuration that provides \`hl\`, \`mainMod\`, and \`bind()\`.
+
+The Lua fragment currently assumes the two-output arrangement used by the target laptop:
+- internal eDP/LVDS output: workspaces 4–6
+- external output: workspaces 1–3
+
+It configures persistent workspaces, native \`slidefade\`, and targeted blur rules for RubyRice surfaces. The mapping does not uniquely assign multiple external monitors.
+
+## Keybindings
+
+The example adds:
+- Super+Left / Super+Right: previous/next of the focused output's 3 workspaces
+- Super+X: Control Center
+- Super+Space: application launcher
+
+Do not copy the fragment over an existing keybind file. Inventory the entire current configuration, resolve conflicts, back it up and merge only the non-conflicting bindings.
