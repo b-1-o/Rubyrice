@@ -1,0 +1,1680 @@
+                    "y": 0,
+                    "w": 1920,
+                    "h": 30,
+                    "alpha": 1,
+                    "namespace": "quickshell",
+                    "pid": 227277
+                },                {
+                    "address": "0x55669a569700",
+                    "x": 1920,
+                    "y": 0,
+                    "w": 1920,
+                    "h": 30,
+                    "alpha": 1,
+                    "namespace": "quickshell",
+                    "pid": 227277
+                }
+        ],
+        "3": [
+]
+    }
+}
+}
+
+
+========== RUNNING SHELL PROCESSES ==========
+
+========== QUICKSHELL COMMAND ==========
+/usr/bin/qs
+
+qs [OPTIONS] [SUBCOMMAND]
+
+
+OPTIONS:
+  -h,     --help              Print this help message and exit
+  -V,     --version           Print quickshell's version and exit.
+  -n,     --no-duplicate      Exit immediately if another instance of the given config is
+                              running.
+  -d,     --daemonize         Detach from the controlling terminal.
+[Option Group: Config Selection]
+  Quickshell detects configurations as named directories under each XDG config
+  directory as `<xdg dir>/quickshell/<config name>/shell.qml`.
+  
+  If `<xdg dir>/quickshell/shell.qml` exists, it will be registered as the
+  'default' configuration, and no subdirectories will be considered. If --config
+  is not passed, 'default' will be assumed.
+  
+  Alternatively, a config can be selected by path with --path.
+  
+  Examples:
+  - `~/.config/quickshell/shell.qml` can be run with `qs`
+  - `/etc/xdg/quickshell/myconfig/shell.qml` can be run with `qs -c myconfig`
+  - `~/myshell/shell.qml` can be run with `qs -p ~/myshell`
+  - `~/myshell/randomfile.qml` can be run with `qs -p ~/myshell/randomfile.qml`
+  
+
+  OPTIONS:
+    -p,     --path TEXT (Env:QS_CONFIG_PATH) Excludes: --config --manifest 
+                                Path to a QML file or config folder.
+    -c,     --config TEXT (Env:QS_CONFIG_NAME) Excludes: --path 
+                                Name of a quickshell configuration to run.
+    -m,     --manifest TEXT (Env:QS_MANIFEST) Excludes: --path 
+                                [DEPRECATED] Path to a quickshell manifest.
+                                If a manifest is specified, configs named by -c will point to its
+                                entries.
+                                Defaults to $XDG_CONFIG_HOME/quickshell/manifest.conf
+[Option Group: Logging]
+
+  OPTIONS:
+            --no-color          Disables colored logging.
+                                Colored logging can also be disabled by specifying a non empty
+                                value for the NO_COLOR environment variable.
+            --log-times         Log timestamps with each message.
+            --log-rules TEXT    Log rules to apply, in the format of QT_LOGGING_RULES.
+    -v,     --verbose           Increases log verbosity.
+                                -v will show INFO level internal logs.
+                                -vv will show DEBUG level internal logs.
+[Option Group: Debugging]
+  Options for QML debugging.
+  
+
+  OPTIONS:
+            --debug INT:INT in [0 - 65535] 
+                                Open the given port for a QML debugger connection.
+            --waitfordebug Needs: --debug 
+                                Wait for a QML debugger to connect before executing the
+                                configuration.
+
+SUBCOMMANDS:
+  log                         Print quickshell logs.
+  list                        List running quickshell instances.
+  kill                        Kill quickshell instances.
+  ipc                         Communicate with other Quickshell instances.
+  msg                         [DEPRECATED] Moved to `ipc call`.
+
+========== LOCAL QUICKSHELL CONFIG FILES ==========
+/home/ruby/.config/quickshell/assets/imgs/pfp_anim.gif
+/home/ruby/.config/quickshell/assets/imgs/pfp_custom
+/home/ruby/.config/quickshell/components/PerspectivePanel.qml.backup-20261221-134428
+/home/ruby/.config/quickshell/modules/bar/Bar.qml.backup-20261221-140406
+/home/ruby/.config/quickshell/modules/bar/Bar.qml.bak-20261221-133056
+/home/ruby/.config/quickshell/modules/bar/Bar.qml.before-center-pages
+/home/ruby/.config/quickshell/modules/bar/Bar.qml.before-control-center
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml
+/home/ruby/.config/quickshell/modules/settings/SettingsWindow.qml.backup-20261221-134428
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml.backup-20261221-134428
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml.bak-20261221-133056
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml.before-center
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml.before-pages
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml.pre-center-patch
+/home/ruby/.config/quickshell/modules/wallpapers/config.json.before-custom
+/home/ruby/.config/quickshell/state/bar-state.json
+/home/ruby/.config/quickshell/state/bar-state.json.backup
+/home/ruby/.config/quickshell/state/bar-state.json.backup-20261221-140406
+/home/ruby/.config/quickshell/state/bar-state.json.bak-20261221-133056
+/home/ruby/.config/quickshell/state/bar-state.json.before-flush-top
+/home/ruby/.config/quickshell/state/bar-state.json.before-glass
+/home/ruby/.config/quickshell/state/bar-state.json.before-reserve-fix
+/home/ruby/.config/quickshell/state/bar-state.json.before-stats
+/home/ruby/.config/quickshell/state/binds.lua
+/home/ruby/.config/quickshell/state/binds.lua.before-custom
+/home/ruby/.config/quickshell/state/bluetooth-state.json
+/home/ruby/.config/quickshell/state/border.lua
+/home/ruby/.config/quickshell/state/cursor.lua
+/home/ruby/.config/quickshell/state/cursor-previews-v3/Adwaita.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/Adwaita__pointer.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/Adwaita__text.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/capitaine-cursors-light.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/capitaine-cursors-light__pointer.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/capitaine-cursors-light__text.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/capitaine-cursors.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/capitaine-cursors__pointer.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/capitaine-cursors__text.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/Dot-cursors.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/Dot-cursors__pointer.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/Dot-cursors__text.png
+/home/ruby/.config/quickshell/state/cursor.sh
+/home/ruby/.config/quickshell/state/custom_binds.lua
+/home/ruby/.config/quickshell/state/custom_binds.lua.backup
+/home/ruby/.config/quickshell/state/devices.json
+/home/ruby/.config/quickshell/state/devices.lua
+/home/ruby/.config/quickshell/state/display.json
+/home/ruby/.config/quickshell/state/display.lua
+/home/ruby/.config/quickshell/state/gamemode.json
+/home/ruby/.config/quickshell/state/hub.json
+/home/ruby/.config/quickshell/state/launcher-counts.json
+/home/ruby/.config/quickshell/state/launcher-history.json
+/home/ruby/.config/quickshell/state/launcher-state.json
+/home/ruby/.config/quickshell/state/launcher-state.json.before-custom
+/home/ruby/.config/quickshell/state/look.lua
+/home/ruby/.config/quickshell/state/notifications-ui.json
+/home/ruby/.config/quickshell/state/performance.json
+/home/ruby/.config/quickshell/state/pfp.json
+/home/ruby/.config/quickshell/state/screenshot.conf
+/home/ruby/.config/quickshell/state/settings-state.json
+/home/ruby/.config/quickshell/state/sidepanel-state.json
+/home/ruby/.config/quickshell/state/sidepanel-state.json.backup
+/home/ruby/.config/quickshell/state/widgets-quick-state.json
+
+========== TOP BAR COMPONENTS ==========
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-5-import QtQuick
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-6-import Quickshell
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-7-import Quickshell.Io
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-8-import Quickshell.Wayland
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:9:import Quickshell.Bluetooth
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-10-import Quickshell.Services.Pipewire
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-11-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-12-Scope {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-13-    id: root
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-18-    property int anchorAlong: 500
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-19-    property int anchorEdge: 48
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-20-    property string feature: "network"
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-21-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:22:    property bool wifiOn: false
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-23-    property string networkName: ""
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-24-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:25:    readonly property var adapter: Bluetooth.defaultAdapter
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-26-    readonly property bool btAvailable: !!adapter
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-27-    readonly property bool btOn: adapter ? adapter.enabled : false
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-28-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-29-    readonly property string btStatus: {
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-33-        if (!a.devices) return "On";
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-34-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-35-        const devs = a.devices.values !== undefined ? a.devices.values : a.devices;
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-36-        for (let i = 0; i < devs.length; i++) {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:37:            if (devs[i].state === BluetoothDeviceState.Connected)
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-38-                return devs[i].name || "Connected";
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-39-        }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-40-        return "Not connected";
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-41-    }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-42-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-43-    readonly property var sink: Pipewire.defaultAudioSink
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-44-    readonly property bool audioReady: !!(sink && sink.audio)
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:45:    readonly property int volume: audioReady ? Math.round(sink.audio.volume * 100) : 0
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-46-    readonly property bool muted: audioReady ? sink.audio.muted : false
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-47-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:48:    function refreshWifi() {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:49:        wifiCheck.running = true;
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-50-        ssidCheck.running = true;
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-51-    }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-52-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:53:    function toggleWifi() {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-54-        Quickshell.execDetached({
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:55:            command: ["nmcli", "radio", "wifi", root.wifiOn ? "off" : "on"]
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-56-        });
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:57:        wifiRefreshTimer.restart();
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-58-    }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-59-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:60:    function toggleBluetooth() {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-61-        if (root.btAvailable)
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:62:            BluetoothState.togglePower();
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-63-    }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-64-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:65:    function setVolume(value) {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-66-        if (!root.audioReady) return;
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-67-        root.sink.audio.muted = false;
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:68:        root.sink.audio.volume = Math.max(0, Math.min(100, value)) / 100;
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-69-    }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-70-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-71-    function toggleMute() {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-72-        if (root.audioReady)
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-88-        anchorAlong = along;
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-89-        anchorEdge = edge;
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-90-        feature = requestedFeature;
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-91-        opened = true;
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:92:        refreshWifi();
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-93-    }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-94-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-95-    IpcHandler {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-96-        target: "quicksettings"
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-119-        }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-120-    }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-121-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-122-    Process {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:123:        id: wifiCheck
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:124:        command: ["nmcli", "radio", "wifi"]
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-125-        stdout: StdioCollector {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:126:            onStreamFinished: root.wifiOn = text.trim() === "enabled"
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-127-        }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-128-    }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-129-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-130-    Process {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-131-        id: ssidCheck
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:132:        command: ["nmcli", "-t", "-f", "ACTIVE,SSID", "dev", "wifi"]
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-133-        stdout: StdioCollector {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-134-            onStreamFinished: {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-135-                const lines = text.trim().split("\n");
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-136-                const active = lines.find(line => line.startsWith("yes:"));
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-139-        }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-140-    }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-141-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-142-    Timer {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:143:        id: wifiRefreshTimer
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-144-        interval: 800
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-145-        repeat: false
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:146:        onTriggered: root.refreshWifi()
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-147-    }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-148-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-149-    PwObjectTracker {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-150-        objects: [Pipewire.defaultAudioSink]
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-151-    }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-152-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:153:    Component.onCompleted: refreshWifi()
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-154-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-155-    LazyLoader {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-156-        active: root.opened
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-157-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:158:        PanelWindow {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-159-            id: win
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-160-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-161-            screen: Quickshell.screens.find(s => s.name === root.screenName)
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-162-                    ?? Quickshell.screens[0]
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-243-                            width: parent.width - 42
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-244-                            spacing: 3
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-245-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-246-                            Text {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:247:                                text: "CONTROL CENTER"
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-248-                                color: Theme.text
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-249-                                font.family: Theme.fontFamily
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-250-                                font.pixelSize: 13
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-251-                                font.bold: true
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-292-                        Rectangle {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-293-                            width: (parent.width - 12) / 2
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-294-                            height: 104
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-295-                            radius: 17
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:296:                            color: root.wifiOn
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-297-                                   ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.17)
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-298-                                   : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.055)
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-299-                            border.width: 1
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:300:                            border.color: root.wifiOn ? Theme.accent : Theme.border
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-301-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-302-                            Column {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-303-                                anchors {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-304-                                    fill: parent
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-315-                                }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-316-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-317-                                Text {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-318-                                    width: parent.width
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:319:                                    text: !root.wifiOn
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-320-                                          ? "Off"
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-321-                                          : root.networkName !== ""
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-322-                                          ? root.networkName
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-323-                                          : "Enabled"
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-327-                                    elide: Text.ElideRight
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-328-                                }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-329-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-330-                                Text {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:331:                                    text: root.wifiOn ? "ON" : "OFF"
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:332:                                    color: root.wifiOn ? Theme.accent : Theme.textDim
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-333-                                    font.family: Theme.fontFamily
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-334-                                    font.pixelSize: 10
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-335-                                    font.bold: true
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-336-                                    font.letterSpacing: 1
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-339-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-340-                            MouseArea {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-341-                                anchors.fill: parent
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-342-                                cursorShape: Qt.PointingHandCursor
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:343:                                onClicked: root.toggleWifi()
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-344-                            }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-345-                        }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-346-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-347-                        Rectangle {
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-362-                                }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-363-                                spacing: 8
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-364-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-365-                                Text {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:366:                                    text: "Bluetooth"
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-367-                                    color: Theme.text
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-368-                                    font.family: Theme.fontFamily
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-369-                                    font.pixelSize: 15
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-370-                                    font.bold: true
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-392-                            MouseArea {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-393-                                anchors.fill: parent
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-394-                                enabled: root.btAvailable
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-395-                                cursorShape: Qt.PointingHandCursor
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:396:                                onClicked: root.toggleBluetooth()
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-397-                            }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-398-                        }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-399-                    }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-400-
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-431-                            Text {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-432-                                anchors.right: parent.right
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-433-                                anchors.verticalCenter: parent.verticalCenter
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-434-                                text: root.audioReady
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:435:                                      ? (root.muted ? "MUTED" : root.volume + "%")
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-436-                                      : "NO OUTPUT"
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-437-                                color: Theme.textDim
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-438-                                font.family: Theme.fontFamily
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-439-                                font.pixelSize: 11
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-451-                                color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.07)
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-452-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-453-                                Text {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-454-                                    anchors.centerIn: parent
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:455:                                    text: root.muted || root.volume === 0 ? "×" : "♪"
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-456-                                    color: Theme.text
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-457-                                    font.pixelSize: 17
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-458-                                }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-459-
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-474-                                color: Theme.border
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-475-                                opacity: root.audioReady ? 1 : 0.45
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-476-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-477-                                Rectangle {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:478:                                    width: parent.width * root.volume / 100
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-479-                                    height: parent.height
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-480-                                    radius: parent.radius
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-481-                                    color: Theme.accent
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-482-                                }
+--
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-485-                                    anchors.fill: parent
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-486-                                    enabled: root.audioReady
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-487-                                    cursorShape: Qt.PointingHandCursor
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-488-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:489:                                    function updateVolume(mouseX) {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:490:                                        root.setVolume(mouseX / width * 100);
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-491-                                    }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-492-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:493:                                    onPressed: mouse => updateVolume(mouse.x)
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-494-                                    onPositionChanged: mouse => {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:495:                                        if (pressed) updateVolume(mouse.x);
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-496-                                    }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-497-                                }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-498-                            }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-499-                        }
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-500-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-501-                        Text {
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-502-                            width: parent.width
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-503-                            text: root.audioReady
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:504:                                  ? "System output volume"
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-505-                                  : "No audio output available"
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-506-                            color: Theme.textDim
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-507-                            font.family: Theme.fontFamily
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-508-                            font.pixelSize: 10
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-8-import Quickshell
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-9-import Quickshell.Io
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-10-import Quickshell.Wayland
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-11-import Quickshell.Hyprland
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:12:import Quickshell.Bluetooth
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:13:import Quickshell.Services.Notifications
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-14-import Quickshell.Services.UPower
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-15-import qs.modules.bar
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-16-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-17-Scope {
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-20-    // ───────────────────────── Settings (the important ones) ─────────────────────────
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-21-    readonly property var numSpec: ({
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-22-        uiScale:        { min: 70,   max: 160,  def: 90,   step: 5,   unit: "%" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-23-        textSize:       { min: 70,   max: 160,  def: 80,   step: 5,   unit: "%" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:24:        panelWidth:     { min: 280,  max: 520,  def: 340,  step: 5,   unit: "px" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:25:        panelHeight:    { min: 30,   max: 100,  def: 100,  step: 1,   unit: "%" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-26-        notifsHeight:   { min: 0,    max: 800,  def: 775,  step: 1,   unit: "px" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-27-        cornerRadius:   { min: 0,    max: 40,   def: 16,   step: 2,   unit: "px" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-28-        bgOpacity:      { min: 0,    max: 100,  def: 70,   step: 5,   unit: "%" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-29-        borderOpacity:  { min: 0,    max: 100,  def: 5,    step: 5,   unit: "%" },
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-70-    readonly property var boolKeys: Object.keys(boolDefaults)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-71-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-72-    property int uiScale: numSpec.uiScale.def
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-73-    property int textSize: numSpec.textSize.def
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:74:    property int panelWidth: numSpec.panelWidth.def
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:75:    property int panelHeight: numSpec.panelHeight.def
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-76-    property int notifsHeight: numSpec.notifsHeight.def
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-77-    property int cornerRadius: numSpec.cornerRadius.def
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-78-    property int bgOpacity: numSpec.bgOpacity.def
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-79-    property int borderOpacity: numSpec.borderOpacity.def
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-116-    // columns actually used by the tile grid
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-117-    readonly property int effectiveColumns: quickAutoFit
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-118-                                            ? Math.max(1, visibleTiles.length)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-119-                                            : quickColumns
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:120:    // background picture shown centered behind the notification list
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-121-    readonly property string defaultNotifBg: ""
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-122-    property string notifBgPath: defaultNotifBg
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-123-    property bool toastSet: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-124-    property real toastFx: 0.5
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-125-    property real toastY: 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-126-    // highlight colour: accent | accent2 | text
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-127-    property string accentSource: "accent"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-128-    property string notifIconColor: "accent"   // normal | accent
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:129:    property string panelSide: "auto"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-130-    property string defaultView: "last"       // last | calendar | weather
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-131-    readonly property var accentChoices: [
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-132-        { id: "accent",  label: "Accent" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-133-        { id: "accent2", label: "Accent 2" },
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-147-                                   ? Theme.bgAlpha : bgOpacity / 100
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-148-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-149-    // quick actions that can be shown / hidden
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-150-    readonly property var allActions: [
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:151:        { name: "wifi",   label: "Wi-Fi",          short: "Wi-Fi" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:152:        { name: "bt",     label: "Bluetooth",      short: "Bluetooth" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-153-        { name: "dnd",    label: "Do not disturb", short: "DND" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-154-        { name: "game",   label: "Game mode",      short: "Game" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-155-        { name: "night",  label: "Night light",    short: "Night" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-156-        { name: "bright", label: "Brightness",     short: "Brightness" }
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-169-        || boolKeys.some(k => root[k] !== boolDefaults[k])
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-170-        || accentSource !== "accent"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-171-        || notifIconColor !== "accent"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-172-        || defaultView !== "last"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:173:        || panelSide !== "auto"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-174-        || notifBgPath !== defaultNotifBg
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-175-        || toastSet
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-176-        || hiddenNames.join(",") !== "bright"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-177-        || sectionOrder.join(",") !== defaultSectionOrder.join(",")
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-219-                root.barHiddenStr = typeof b.hidden === "string" ? b.hidden : ""
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-220-            } catch (e) {}
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-221-        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-222-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:223:    // ───────────────────────── Reminders (shared with the todo panel) ─────────────────────────
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-224-    FileView {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-225-        path: root.home + "/.config/quickshell/state/todo-state.json"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-226-        printErrors: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-227-        watchChanges: true
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-274-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-275-    // ───── screen frame awareness: how far in the frame reaches on each side ─────
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-276-    readonly property bool frameMode: barStyle === "strip" && barStripFrame
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-277-                                      && (barStripDivide === "sections" || barStripDivide === "wings")
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:278:    readonly property int frameGap: 4        // breathing room between frame and panel
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-279-    function stripExtra(b) { return (barAutoFit ? Math.round(b * 0.4) : 0) + (frameMode ? barFrameMargin : 0) }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-280-    function edgeHasMods(e) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-281-        if (barLayoutRaw === "") return e === barPos          // old layout: everything on the home edge
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-282-        try {
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-339-        anchorPosition = ""
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-340-        pickScreen()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-341-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-342-    // ───────────────────────── Lifecycle ─────────────────────────
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:343:    property bool panelOpen: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-344-    property string centerView: "controls"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-345-    property int calMonthOffset: 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-346-    property string calMode: "calendar"   // "calendar" | "weather"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-347-    property bool viewPinned: false       // set when the bar asks for a specific view
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-348-    property real selTs: -1          // local-midnight epoch ms of the selected day, -1 = none
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-349-    property var reminders: []       // pending reminders read from the todo state file
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-350-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:351:    // window is needed while the panel is open or toasts are showing
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:352:    readonly property bool wanted: panelOpen || (toasts && server.trackedNotifications.values.length > 0)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-353-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:354:    // mount / keep-alive / "ready to animate" logic lives in PopupLifecycle.qml
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:355:    PopupLifecycle {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-356-        id: life
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-357-        showing: root.wanted
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-358-        keepAliveMs: 20000
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-359-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-360-    readonly property bool mounted: life.mounted
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-361-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:362:    function openPanel() {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-363-        if (!anchorSet) pickScreen()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-364-        calMonthOffset = 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-365-        selTs = -1
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-366-        if (!viewPinned && defaultView !== "last") calMode = defaultView
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-367-        viewPinned = false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-368-        refreshStates()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:369:        panelOpen = true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-370-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:371:    function closePanel() { panelOpen = false }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:372:    function togglePanel() { panelOpen ? closePanel() : openPanel() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-373-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-374-    function showCenter(view) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:375:        const allowed = ["controls", "network", "bluetooth", "sound", "notifications", "calendar"];
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-376-        centerView = allowed.indexOf(view) >= 0 ? view : "controls";
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-377-        clearAnchor();
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:378:        if (!panelOpen) openPanel();
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-379-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-380-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-381-    function toggleCenter(view) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:382:        const allowed = ["controls", "network", "bluetooth", "sound", "notifications", "calendar"];
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-383-        const next = allowed.indexOf(view) >= 0 ? view : "controls";
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:384:        if (panelOpen && centerView === next)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:385:            closePanel();
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-386-        else
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-387-            showCenter(next);
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-388-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:389:    // Settings live on the SidePanel page of the settings app.
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:390:    function openSettings() { Quickshell.execDetached(["qs", "ipc", "call", "settings", "sidepanel"]) }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-391-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-392-    // ───────────────────────── Clock / calendar ─────────────────────────
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-393-    SystemClock {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-394-        id: clk
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-443-                dnd: root.dnd,
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-444-                night: root.nightOn,
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-445-                accentSource: root.accentSource,
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-446-                notifIconColor: root.notifIconColor,
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:447:                panelSide: root.panelSide,
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-448-                defaultView: root.defaultView,
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-449-                notifBgPath: root.notifBgPath,
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-450-                sectionOrder: root.sectionOrder,
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-451-                toastSet: root.toastSet,
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-462-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-463-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-464-    FileView {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-465-        id: stateFile
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:466:        path: root.home + "/.config/quickshell/state/sidepanel-state.json"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-467-        printErrors: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-468-        blockWrites: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-469-        watchChanges: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-470-        onFileChanged: reload()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:471:        onSaveFailed: error => console.warn("sidepanel: could not save state: " + error)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-472-        onLoaded: {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-473-            try {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-474-                const s = JSON.parse(stateFile.text())
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-475-                const valid = root.allActions.map(a => a.name)
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-483-                if (typeof s.accentSource === "string" && root.accentChoices.some(c => c.id === s.accentSource))
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-484-                    root.accentSource = s.accentSource
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-485-                if (s.notifIconColor === "normal" || s.notifIconColor === "accent")
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-486-                    root.notifIconColor = s.notifIconColor
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:487:                if (s.panelSide === "auto" || s.panelSide === "left" || s.panelSide === "right")
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:488:                    root.panelSide = s.panelSide
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-489-                if (s.defaultView === "last" || s.defaultView === "calendar" || s.defaultView === "weather")
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-490-                    root.defaultView = s.defaultView
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-491-                if (typeof s.notifBgPath === "string") root.notifBgPath = s.notifBgPath
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-492-                if (typeof s.toastSet === "boolean") root.toastSet = s.toastSet
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-519-                        root.nightRetries = 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-520-                        sessionProbe.running = true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-521-                    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-522-                }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:523:            } catch (e) { console.warn("sidepanel: could not read saved state:", e) }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-524-            root.stateReady = true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-525-        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-526-        onLoadFailed: root.stateReady = true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-527-    }
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-552-        numKeys.forEach(k => root[k] = numSpec[k].def)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-553-        boolKeys.forEach(k => root[k] = boolDefaults[k])
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-554-        accentSource = "accent"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-555-        notifIconColor = "accent"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:556:        panelSide = "auto"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-557-        defaultView = "last"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-558-        notifBgPath = defaultNotifBg
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-559-        sectionOrder = defaultSectionOrder.slice()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-560-        toastSet = false
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-563-        nightApplyTimer.restart()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-564-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-565-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-566-    // ═════════════════════════ QUICK ACTIONS ═════════════════════════
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:567:    property bool wifiOn: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-568-    property bool nightOn: false           // desired / displayed night light state
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-569-    property bool nightWasOn: false        // what was last actually applied
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-570-    property int nightRetries: 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-571-    property real brightness: 0.6          // 0..1 (brightnessctl)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-572-    property bool dnd: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-573-    property bool gameOn: false            // game mode (animations/blur/gaps off)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-574-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:575:    readonly property bool btOn: Bluetooth.defaultAdapter ? Bluetooth.defaultAdapter.enabled : false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-576-    readonly property bool btConnecting: {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:577:        const a = Bluetooth.defaultAdapter
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-578-        if (!a || !a.enabled || !a.devices) return false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-579-        const devs = a.devices.values !== undefined ? a.devices.values : a.devices
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-580-        for (let i = 0; i < devs.length; i++)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:581:            if (devs[i].state === BluetoothDeviceState.Connecting) return true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-582-        return false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-583-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-584-    readonly property bool btConnected: {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:585:        const a = Bluetooth.defaultAdapter
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-586-        if (!a || !a.enabled || !a.devices) return false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-587-        const devs = a.devices.values !== undefined ? a.devices.values : a.devices
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-588-        for (let i = 0; i < devs.length; i++)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:589:            if (devs[i].state === BluetoothDeviceState.Connected) return true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-590-        return false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-591-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-592-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-593-    function isOn(name) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-594-        switch (name) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:595:        case "wifi":  return wifiOn
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-596-        case "bt":    return btOn
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-597-        case "night": return nightOn
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-598-        case "dnd":   return dnd
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-599-        case "game":  return gameOn
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-601-        return false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-602-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-603-    function iconFor(name) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-604-        switch (name) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:605:        case "wifi":  return wifiOn ? "\udb81\udda9" : "\udb81\uddaa"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-606-        case "bt":    return !btOn ? "\udb80\udcb2" : (btConnected ? "\udb80\udcb1" : "\udb80\udcaf")
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-607-        case "night": return "\uf186"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-608-        case "dnd":   return "\udb80\udf77" 
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-609-        case "bright": return "\uf185"
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-612-        return ""
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-613-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-614-    function subText(name) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-615-        switch (name) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:616:        case "wifi":  return wifiOn ? "ON" : "OFF"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-617-        case "bt":    return !btOn ? "OFF" : (btConnecting ? "Connecting…" : (btConnected ? "Connected" : "ON"))
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-618-        case "dnd":   return dnd ? "ON" : "OFF"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-619-        case "night":  return nightOn ? nightTemp + " K" : "OFF"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-620-        case "bright": return Math.round(brightness * 100) + "%"
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-623-        return ""
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-624-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-625-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-626-    Process {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:627:        id: wifiCheck
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:628:        command: ["nmcli", "radio", "wifi"]
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:629:        stdout: StdioCollector { onStreamFinished: root.wifiOn = text.trim() === "enabled" }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-630-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-631-    Process {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-632-        id: brightCheck
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-633-        command: ["brightnessctl", "-m"]
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-663-            }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-664-        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-665-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-666-    function refreshStates() {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:667:        wifiCheck.running = true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-668-        brightCheck.running = true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-669-        if (!nightApplyTimer.running && !nightSettleTimer.running) nightCheck.running = true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-670-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:671:    Timer { id: recheckTimer; interval: 700; onTriggered: { wifiCheck.running = true; brightCheck.running = true } }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-672-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-673-    // brightness (throttled so dragging doesn't spawn a process per pixel; floor 1%)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-674-    Timer {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-675-        id: brightApplyTimer
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-820-    function toggleSound() { soundEnabled = !soundEnabled; saveState() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-821-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-822-    function toggleItem(name) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-823-        switch (name) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:824:        case "wifi":
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:825:            Quickshell.execDetached({ command: ["nmcli", "radio", "wifi", wifiOn ? "off" : "on"] })
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:826:            wifiOn = !wifiOn
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-827-            break
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-828-        case "bt":
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:829:            BluetoothState.togglePower()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-830-            break
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-831-        case "night":
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-832-            bootApplyTimer.stop()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-833-            nightOn = !nightOn
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-850-        recheckTimer.restart()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-851-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-852-    function runAction(name) { toggleItem(name) }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-853-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:854:    // ═════════════════════════ NOTIFICATIONS ═════════════════════════
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-855-    property int maxHistory: 100
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-856-    property bool historyReady: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-857-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-858-    readonly property int normalTimeout: 3000
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-863-    property int groupCount: 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-864-    property bool allCollapsed: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-865-    property var groupOffsets: ({})
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-866-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:867:    // DND lets critical notifications through, except from apps that mark everything
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-868-    // critical (lowercase substrings of appName)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-869-    property var dndMuteCritical: ["discord", "vesktop", "webcord", "armcord"]
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-870-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-871-    readonly property string icDown: "\uDB80\uDD40"
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-897-        const cands = []
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-898-        if (icon && icon !== "") cands.push(icon)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-899-        if (app && app !== "") { cands.push(app); cands.push(app.toLowerCase()) }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-900-        if (kind === "usb")
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:901:            cands.push("drive-removable-media-usb", "drive-removable-media", "media-removable", "usb-creator-gtk", "drive-harddisk-usb")
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-902-        else if (kind === "battery")
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-903-            cands.push("battery-caution", "battery")
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-904-        for (let i = 0; i < cands.length; i++) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-905-            const c = cands[i]
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-922-    function copyText(s, b) { Quickshell.execDetached(["wl-copy", b !== "" ? s + "\n" + b : s]); }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-923-    function copyRaw(s) { Quickshell.execDetached(["wl-copy", s]); }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-924-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-925-// Click-to-open: raise the sending app, or launch it if it isn't running.
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:926:// `n` is a Notification, or any object with desktopEntry / appName / actions.
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-927-function openApp(n) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-928-    // 1) Apps that offer a "default" action know how to raise themselves best.
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-929-    const acts = n.actions || []
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-930-    for (let i = 0; i < acts.length; i++) {
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-962-    if (entry) { entry.execute(); return true }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-963-    return false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-964-}
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-965-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:966:    // The panel holds exclusive keyboard focus while hovered. Close it first and raise
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-967-    // the app a moment later, so the app can actually take focus.
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-968-    property var pendingOpen: null
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-969-    Timer {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-970-        id: openAppTimer
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1110-        allCollapsed = order.length > 0 && collapsedN === order.length
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1111-        rowsRebuilt()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1112-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1113-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1114:    // history file (the bar reads it for the notification count)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1115-    FileView {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1116-        id: store
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1117:        path: root.home + "/.cache/43pr/notifications.json"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1118-        printErrors: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1119-        onLoaded: {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1120-            try {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1121-                const arr = JSON.parse(text())
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1129-                        image: String(e.image || ""),
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1130-                        time: Number(e.time) || 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1131-                    })
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1132-                }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1133:            } catch (e) { console.warn("sidepanel: bad history file: " + e) }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1134-            root.historyReady = true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1135-            root.scheduleRebuild()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1136-        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1137-        onLoadFailed: root.historyReady = true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1138-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1139:    // true while the notification settings window is open (written by Notifications.qml)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1140-    property bool settingsOpenUi: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1141-    FileView {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1142:        path: Quickshell.env("HOME") + "/.config/quickshell/state/notifications-ui.json"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1143-        printErrors: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1144-        watchChanges: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1145-        onFileChanged: reload()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1146-        onLoaded: {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1147-            try { root.settingsOpenUi = !!JSON.parse(text()).open } catch (e) {}
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1148-        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1149-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1150:    // ---- popup (toast) settings, written by Notifications.qml ----
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1151-    property int toastW: 340
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1152-    property int toastH: 90
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1153-    property int toastScalePct: 100
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1154-    property int toastText: 13
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1162-    property bool toastHoverPause: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1163-    readonly property real toastK: toastScalePct / 100
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1164-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1165-    FileView {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1166:        path: root.home + "/.config/quickshell/state/notifications-state.json"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1167-        printErrors: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1168-        watchChanges: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1169-        onFileChanged: reload()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1170-        onLoaded: {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1171-            try {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1172-                const s = JSON.parse(text())
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1173:                if (typeof s.popupWidth  === "number") root.toastW = s.popupWidth
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1174:                if (typeof s.popupHeight === "number") root.toastH = s.popupHeight
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1175-                if (typeof s.uiScale     === "number") root.toastScalePct = s.uiScale
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1176-                if (typeof s.textSize    === "number") root.toastText = s.textSize
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1177-                if (typeof s.bgOpacity   === "number") root.toastBgPct = s.bgOpacity
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1178-                if (typeof s.radius      === "number") root.toastRadius = s.radius
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1213-    function dndBlocks(n) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1214-        if (!dnd) return false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1215-        const app = (n.appName || "").toLowerCase()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1216-        if (app === "battery") return false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1217:        if (n.urgency !== NotificationUrgency.Critical) return true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1218-        for (let i = 0; i < dndMuteCritical.length; i++)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1219-            if (app.indexOf(dndMuteCritical[i]) >= 0) return true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1220-        return false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1221-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1222-    function soundFor(n) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1223-        if (n.appName === "Todo") return "alarm-clock-elapsed"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1224:        if (n.urgency === NotificationUrgency.Critical) return "dialog-warning"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1225-        return "message-new-instant"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1226-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1227-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1228:    NotificationServer {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1229-        id: server
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1230-        keepOnReload: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1231-        bodySupported: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1232-        actionsSupported: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1233-        imageSupported: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1234-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1235:        onNotification: n => {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1236-            if (n.lastGeneration) return
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1237-            const blocked = root.dndBlocks(n)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1238-            if (!blocked) root.playSound(root.soundFor(n))
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1239-            if (!root.mounted) root.pickScreen()
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1293-        function onOnBatteryChanged() { root.checkBattery() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1294-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1295-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1296-    Component.onCompleted: {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1297:        BluetoothState.init()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1298-        checkBattery()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1299-        scheduleRebuild()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1300-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1301-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1302-    // ═════════════════════════ IPC ═════════════════════════
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1303-    IpcHandler {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1304:        target: "sidepanel"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1305-        function toggle(): void { root.toggleCenter("controls") }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1306-        function open(): void { root.showCenter("controls") }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1307-        function control(): void { root.toggleCenter("controls") }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1308-        function network(): void { root.toggleCenter("network") }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1309:        function bluetooth(): void { root.toggleCenter("bluetooth") }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1310-        function sound(): void { root.toggleCenter("sound") }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1311:        function notifications(): void { root.toggleCenter("notifications") }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1312-        function calendar(): void { root.toggleCenter("calendar") }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1313-        function weather(): void {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1314-            root.calMode = "weather";
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1315-            root.toggleCenter("calendar");
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1316-        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1317:        function close(): void { root.closePanel() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1318-        function settings(): void { root.openSettings() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1319-        // screen name · bar position (top|right|bottom|left) · px along the bar · px from screen edge to bar inner edge
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1320-        function toggleAt(screen: string, position: string, along: int, edge: int): void {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1321:            if (root.panelOpen) { root.closePanel(); return }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1322-            root.setAnchor(screen, position, along, edge)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1323:            root.openPanel()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1324-        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1325-        function openAt(screen: string, position: string, along: int, edge: int): void {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1326-            root.setAnchor(screen, position, along, edge)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1327:            root.openPanel()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1328-        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1329-        function toggleAtView(screen: string, position: string, along: int, edge: int, view: string): void {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1330:            if (root.panelOpen) { root.closePanel(); return }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1331-            root.centerView = "calendar"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1332-            root.calMode = view === "weather" ? "weather" : "calendar"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1333-            root.viewPinned = true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1334-            root.setAnchor(screen, position, along, edge)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1335:            root.openPanel()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1336-        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1337:        // keybind: qs ipc call sidepanel view weather
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1338-        function view(name: string): void {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1339-            if (name === "calendar" || name === "weather") {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1340-                root.calMode = name
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1341:                if (!root.panelOpen) root.viewPinned = true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1342-            }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1343-        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1344-    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1345-    // kept so existing keybinds / bar calls keep working
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1346-    IpcHandler {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1347:        target: "notifications"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1348:        function toggle(): void { root.toggleCenter("notifications") }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1349:        function open(): void { root.showCenter("notifications") }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1350:        function close(): void { root.closePanel() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1351-        function clear(): void { root.clearHistory() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1352-        function dnd(): void { root.toggleDnd() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1353-        function isDnd(): bool { return root.dnd }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1354-        function sound(): void { root.toggleSound() }
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1358-    IpcHandler {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1359-        target: "qa"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1360-        function toggle(): void { root.toggleCenter("controls") }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1361-        function show(): void { root.showCenter("controls") }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1362:        function hide(): void { root.closePanel() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1363-        function settings(): void { root.openSettings() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1364-        function nightToggle(): void { root.toggleItem("night") }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1365-        function gameToggle(): void { root.toggleItem("game") }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1366-        function nightAdjust(delta: int): void { root.adjustNight(delta) }
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1369-    // ═════════════════════════ WINDOW ═════════════════════════
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1370-    LazyLoader {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1371-        active: root.mounted
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1372-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1373:        PanelWindow {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1374-            id: win
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1375-            screen: root.targetScreen
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1376-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1377-            // Feed the window's readiness into the lifecycle (restored when the window is destroyed)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1378-            Binding { target: life; property: "sized"; value: win.width > 0 && win.height > 0 }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1379-            // contentReady only becomes true once the layout has stopped changing for 180 ms
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1380-            readonly property string layoutSig: mainCol.height + "|" + calBox.height + "|" + notifsCol.height
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1381:                                                + "|" + panelClip.width + "|" + panelClip.height
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1382-            property bool layoutStable: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1383-            onLayoutSigChanged: { layoutStable = false; stableTimer.restart() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1384-            Timer { id: stableTimer; interval: 180; running: true; onTriggered: win.layoutStable = true }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1385-            Binding { target: life; property: "contentReady"; value: win.layoutStable && mainCol.height > 0 }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1386:            Binding { target: life; property: "frameWindow"; value: panelClip.Window.window }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1387-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1388-            anchors { top: true; bottom: true; left: true; right: true }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1389-            color: "transparent"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1390-            exclusionMode: ExclusionMode.Ignore
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1391-            WlrLayershell.layer: WlrLayer.Top
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1392:            WlrLayershell.namespace: "sidepanel"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1393:            // keyboard focus only while the mouse is over the panel
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1394:            WlrLayershell.keyboardFocus: (root.panelOpen && panelClip.hovered)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1395-                                         ? WlrKeyboardFocus.Exclusive
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1396-                                         : WlrKeyboardFocus.None
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1397-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1398:            // Only the panel (or toast stack) receives input; clicks outside pass through.
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1399:            // The region uses inputRect (an untransformed twin of the panel), NOT the panel
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1400:            // itself: while it animates the panel is scaled/tilted, which would shrink the
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1401-            // region and leave dead areas. changed() is re-emitted because the region doesn't
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1402-            // always follow geometry changes on its own.
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1403-            mask: Region {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1404-                id: inputMask
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1405:                item: root.panelOpen ? inputRect : stack
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1406-            }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1407-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1408-            function emitMaskChanged() { inputMask.changed() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1409-            // Qt.callLater with the same function reference is coalesced into one call
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1410-            function refreshMask() { Qt.callLater(win.emitMaskChanged) }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1411-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1412-            Connections {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1413-                target: root
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1414:                function onPanelOpenChanged() { win.refreshMask() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1415-            }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1416:            Timer { running: root.panelOpen; interval: 400;  onTriggered: win.refreshMask() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1417:            Timer { running: root.panelOpen; interval: 1500; onTriggered: win.refreshMask() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1418-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1419-            Component.onCompleted: keys.forceActiveFocus()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1420-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1421-            FocusScope {
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1423-                anchors.fill: parent
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1424-                focus: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1425-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1426-                Keys.onPressed: function (event) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1427:                    if (!root.panelOpen) return
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1428-                    switch (event.key) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1429:                    case Qt.Key_Escape:   root.closePanel(); event.accepted = true; return
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1430-                    case Qt.Key_Down:
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1431-                    case Qt.Key_Right:    root.focusStep(keys, true); event.accepted = true; return
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1432-                    case Qt.Key_Up:
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1433-                    case Qt.Key_Left:     root.focusStep(keys, false); event.accepted = true; return
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1441-                }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1442-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1443-                Column {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1444-                    id: stack
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1445:                    visible: !root.panelOpen
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1446-                    width: Math.round(root.toastW * root.toastK)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1447-                    spacing: root.px(8)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1448-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1449-                    // default: top centre (below the bar if it is on top)
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1479-                        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1480-                    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1481-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1482-                    Repeater {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1483:                        model: server.trackedNotifications
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1484-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1485-                        delegate: Item {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1486-                            id: wrapper
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1487-                            required property var modelData
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1488-                            property bool shown: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1489-                            property bool leaving: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1490-                            property bool wasExpired: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1491:                            property bool notificationClosed: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1492-                            property bool expanded: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1493-                            property bool copied: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1494-                            property real lifeLeft: 1      // invisible countdown = toast lifetime
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1495:                            readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1496-                            readonly property bool persistent: modelData.expireTimeout === 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1497-                            readonly property int lifetime: persistent ? 0 : (critical ? root.toastShowMs * 2 : root.toastShowMs)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1498-                            function restartLifetime() {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1499-                                if (persistent) progAnim.stop()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1500:                                else if (!leaving && !notificationClosed) progAnim.restart()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1501-                            }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1502-                            width: root.toastW * root.toastK
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1503-                            height: card.height
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1504-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1505-                            function close(expired) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1506:                                if (leaving || notificationClosed) return
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1507-                                wasExpired = expired
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1508-                                leaving = true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1509-                                shown = false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1510-                                gone.start()
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1515-                                id: gone
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1516-                                interval: 400
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1517-                                onTriggered: {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1518-                                    const n = wrapper.modelData
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1519:                                    if (!n || wrapper.notificationClosed || !n.tracked) return
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1520-                                    try { if (wrapper.wasExpired) n.expire(); else n.dismiss() } catch (e) { }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1521-                                }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1522-                            }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1523-                            Timer { id: copiedTimer; interval: 900; onTriggered: wrapper.copied = false }
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1528-                                property: "lifeLeft"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1529-                                from: 1
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1530-                                to: 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1531-                                duration: wrapper.lifetime
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1532:                                running: !wrapper.leaving && !wrapper.persistent && !wrapper.notificationClosed
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1533-                                paused: (root.toastHoverPause && hh.hovered) || wrapper.expanded || root.settingsOpenUi
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1534-                                onFinished: wrapper.close(true)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1535-                            }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1536-                            Connections {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1537-                                target: wrapper.modelData
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1538:                                function onClosed(reason) { wrapper.notificationClosed = true; gone.stop(); progAnim.stop() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1539-                                function onSummaryChanged() { wrapper.restartLifetime() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1540-                                function onBodyChanged() { wrapper.restartLifetime() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1541-                                function onExpireTimeoutChanged() { wrapper.restartLifetime() }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1542-                            }
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1553-                                y: wrapper.shown ? 0 : -(height + 20)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1554-                                Behavior on y { NumberAnimation { duration: root.toastAnim; easing.type: Easing.OutCubic } }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1555-                                Behavior on opacity { NumberAnimation { duration: root.toastAnim; easing.type: Easing.InOutQuad } }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1556-                                HoverHandler { id: hh }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1557:                                // left click: open the sending app + dismiss, right click: open notification settings
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1558-                                MouseArea {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1559-                                    anchors.fill: parent
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1560-                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1561-                                    cursorShape: stackDrag.active ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1562-                                    onClicked: mouse => {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1563-                                        if (mouse.button === Qt.RightButton) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1564:                                            Quickshell.execDetached(["qs", "ipc", "call", "notifications", "settings"])
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1565-                                        } else {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1566-                                            root.openApp(wrapper.modelData)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1567-                                            wrapper.close(false)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1568-                                        }
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1666-                        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1667-                    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1668-                }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1669-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1670:                // Plain Item tracking the panel's target geometry (see `mask` above)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1671-                Item {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1672-                    id: inputRect
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1673:                    x: Math.round(panelClip.x)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1674:                    y: Math.round(panelClip.y)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1675:                    width: Math.round(panelClip.width)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1676:                    height: Math.round(panelClip.height)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1677-                    onXChanged: win.refreshMask()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1678-                    onYChanged: win.refreshMask()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1679-                    onWidthChanged: win.refreshMask()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1680-                    onHeightChanged: win.refreshMask()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1681-                }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1682-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1683:                // ───────────── the panel ─────────────
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1684-                // Same open/close animation as the settings window (fade + pop + tilt)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1685:                PerspectivePanel {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1686:                    id: panelClip
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1687-                    tiltStrength: root.tiltStrength
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1688-                    readonly property real along: root.anchorAlong >= 0 ? root.anchorAlong
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1689-                                                : (root.vert ? win.height / 2 : win.width / 2)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1690:                    // which screen edge the panel hugs
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1691:                    readonly property bool leftSide: root.panelSide === "auto"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1692-                                                     ? (root.vert ? root.sidePos === "left" : true)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1693:                                                     : root.panelSide === "left"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1694:                    // full gap only when the panel is on the same side as a vertical bar
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1695-                    readonly property real sideGap: (root.vert && leftSide === (root.sidePos === "left"))
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1696-                                                    ? root.edgePx + Math.max(0, root.edgeMargin - 2)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1697-                                                    : root.edgeMargin
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1698-                    readonly property real topLimit: root.vert ? root.frameBare : Math.max(root.bandT, root.sidePos === "top" ? root.edgePx + 4 : 0)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1699-                    readonly property real bottomLimit: root.vert ? root.frameBare : Math.max(root.bandB, root.sidePos === "top" ? 0 : root.edgePx + 4)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1700:                    readonly property real maxH: Math.min((win.height - topLimit - bottomLimit) * root.panelHeight / 100, root.px(640))
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1701:                    readonly property int fullW: Math.round(root.panelWidth * root.ui)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1702-                    readonly property int fullH: Math.round(root.notifsHeight > 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1703:                                                            ? Math.min(panel.implicitHeight, maxH)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1704-                                                            : maxH)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1705-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1706-                    width: fullW
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1707-                    height: fullH
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1708-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1709:                    open: life.opened && root.panelOpen
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1710-                    cacheContent: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1711-                    prewarm: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1712-                    fadeDuration: 260
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1713-                    popDuration: 340
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1714-                    tiltDuration: 380
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1715-                    popEasing: Easing.OutCubic
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1716-                    closedScale: 0.7
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1717-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1718:                    // Compact floating Control Center, fixed to the upper-right corner.
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1719-                    x: root.centerView === "calendar" && root.anchorAlong >= 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1720-                        ? Math.max(root.px(12), Math.min(win.width - fullW - root.px(12), root.anchorAlong - fullW / 2))
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1721-                        : Math.max(root.px(12), win.width - fullW - root.px(12))
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1722-                    y: Math.max(topLimit, root.px(10))
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1723-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1724-                    Rectangle {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1725:                        id: panel
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1726-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1727-                        readonly property int pad: root.px(14)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1728-                        implicitHeight: mainCol.height + 2 * pad
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1729-                        anchors.fill: parent
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1730-                        radius: root.cornerRadius
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1731-                        color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, root.bgFrac)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1732-                        antialiasing: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1733-                        clip: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1734:                        // swallow clicks on the panel background
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1735-                        MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1736-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1737-                        // border drawn above everything (picture, content), antialiased so it
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1738-                        // survives the tilt / scale transform
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1744-                            antialiasing: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1745-                            border.width: root.borderWidth
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1746-                            border.color: Theme.alpha(root.cAccent, root.borderOpacity / 100)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1747-                        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1748:                        // background picture: fills the whole panel, edge to edge
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1749-                        Item {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1750-                            id: notifBgSrc
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1751-                            anchors.fill: parent
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1752:                            anchors.margins: panel.border.width
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1753-                            visible: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1754-                            clip: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1755-                            Image {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1756-                                id: notifBgImg
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1757-                                readonly property bool active: root.notifBgEnabled && root.notifBgPath !== ""
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1758-                                // picture's own aspect ratio (1 while still loading)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1759-                                readonly property real aspect: implicitHeight > 0 ? implicitWidth / implicitHeight : 1
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1760:                                // smallest size that fully covers the panel, then scaled by ZOOM
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1761-                                readonly property real coverW: Math.max(parent.width, parent.height * aspect)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1762-                                width: coverW * root.notifBgZoom / 100
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1763-                                height: width / aspect
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1764:                                // centred, then shifted by POSITION X / Y (% of the panel)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1765-                                x: (parent.width - width) / 2 + parent.width * root.notifBgPosX / 100
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1766-                                y: (parent.height - height) / 2 + parent.height * root.notifBgPosY / 100
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1767-                                source: active ? root.imgSrc(root.notifBgPath) : ""
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1768-                                fillMode: Image.Stretch
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1774-                        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1775-                        Rectangle {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1776-                            id: notifFadeMask
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1777-                            anchors.fill: parent
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1778:                            anchors.margins: panel.border.width
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1779-                            visible: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1780:                            radius: Math.max(0, root.cornerRadius - panel.border.width)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1781-                            gradient: Gradient {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1782-                                GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, root.notifBgFadeTop / 100) }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1783-                                GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, root.notifBgFadeBottom / 100) }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1784-                            }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1785-                        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1786-                        OpacityMask {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1787-                            id: notifBg
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1788-                            anchors.fill: parent
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1789:                            anchors.margins: panel.border.width
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1790-                            source: notifBgSrc
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1791-                            maskSource: notifFadeMask
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1792-                            visible: notifBgImg.active && notifBgImg.status === Image.Ready
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1793-                            opacity: (root.notifBgOpacity / 100) * root.bgFrac
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1794-                        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1795-                        // ═════════ main view ═════════
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1796-                        Column {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1797-                            id: mainCol
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1798:                            x: panel.pad
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1799-                            // centred so top and bottom padding are always equal
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1800:                            y: Math.max(0, Math.round((panel.height - height) / 2))
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1801:                            width: panel.width - 2 * panel.pad
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1802-                            spacing: root.px(12)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1803-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1804:                            // Compact navigation shared by every Control Center page.
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1805-                            Column {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1806-                                id: centerNav
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1807-                                width: parent.width
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1808-                                spacing: root.px(7)
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1814-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1815-                                    Text {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1816-                                        width: parent.width - centerAllSettings.width - root.px(8)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1817-                                        anchors.verticalCenter: parent.verticalCenter
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1818:                                        text: "CONTROL CENTER"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1819-                                        color: Theme.text
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1820-                                        font.family: Theme.fontFamily
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1821-                                        font.pixelSize: root.fs(12)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1822-                                        font.bold: true
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1866-                                    Repeater {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1867-                                        model: [
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1868-                                            { id: "controls", label: "HOME" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1869-                                            { id: "network", label: "WI-FI" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1870:                                            { id: "bluetooth", label: "BT" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1871-                                            { id: "sound", label: "SOUND" },
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1872:                                            { id: "notifications", label: "ALERTS" }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1873-                                        ]
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1874-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1875-                                        delegate: Rectangle {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1876-                                            required property var modelData
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1941-                                    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1942-                                    return h + Math.max(0, n - 1) * spacing
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1943-                                }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1944-                                readonly property bool pageActive:
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1945:                                    ["network", "bluetooth", "sound"].indexOf(root.centerView) >= 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1946-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1947-                                height: pageActive ? centerPageLoader.height : Math.ceil(totalH())
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1948-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1949-                                Loader {
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1955-                                    visible: sectionsCol.pageActive
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1956-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1957-                                    source: root.centerView === "network"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1958-                                            ? "../settings/pages/NetworkPage.qml"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1959:                                            : root.centerView === "bluetooth"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1960:                                            ? "../settings/pages/BluetoothPage.qml"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1961-                                            : root.centerView === "sound"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1962-                                            ? "../settings/pages/AudioPage.qml"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1963-                                            : ""
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1964-                                }
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1972-                                    ui: root.ui
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1973-                                    tx: root.tx
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1974-                                    accent: root.cAccent
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1975-                                    animMs: root.animMs
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1976:                                    active: root.panelOpen
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1977-                                    mode: root.calMode
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1978-                                    scrollSwitch: root.scrollSwitch
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1979-                                    showCity: root.showCity
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1980-                                    calUpper: root.calUpper
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2030-                                        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2031-                                    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2032-                                }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2033-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2034:                                // ---- notifications ----
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2035-                                Column {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2036-                                    id: notifsCol
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2037-                                    y: sectionsCol.slotY("notifs")
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2038-                                    width: parent.width
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2039-                                    spacing: root.px(6)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2040:                                    visible: root.showNotifs && root.centerView === "notifications"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2041-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2042:                                    // fixed list area, independent of how many notifications exist
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2043-                                    readonly property real listH: {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2044-                                        const gaps = (calBox.visible ? 1 : 0) + (qaBox.visible ? 1 : 0)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2045:                                        const others = 2 * panel.pad
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2046-                                            + centerNav.implicitHeight + mainCol.spacing
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2047-                                            + (calBox.visible ? calBox.height : 0)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2048-                                            + (qaBox.visible ? qaBox.height : 0)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2049-                                            + gaps * sectionsCol.spacing
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2050-                                            + nHdr.height + spacing
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2051:                                        const avail = Math.max(root.px(90), panelClip.maxH - others)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2052-                                        return root.notifsHeight > 0 ? Math.min(root.px(root.notifsHeight), avail) : avail
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2053-                                    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2054-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2055-                                    // header
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2061-                                        Lbl {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2062-                                            anchors { left: parent.left; leftMargin: root.px(8); verticalCenter: parent.verticalCenter }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2063-                                            sz: 13
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2064-                                            font.bold: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2065:                                            text: (root.notifTitleUpper ? "NOTIFICATIONS" : "Notifications") + (history.count > 0 ? "  " + history.count : "")
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2066-                                        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2067-                                        Row {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2068-                                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2069-                                            spacing: root.px(4)
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2093-                                                rest: 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2094-                                                hot: 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2095-                                                pointer: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2096-                                                tip: "Close"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2097:                                                onClicked: root.closePanel()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2098-                                            }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2099-                                        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2100-                                    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2101-
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2110-                                            visible: history.count === 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2111-                                            sz: 11
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2112-                                            horizontalAlignment: Text.AlignHCenter
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2113-                                            verticalAlignment: Text.AlignVCenter
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2114:                                            text: "No notifications"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2115-                                            color: Theme.textDim
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2116-                                        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2117-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2118-                                        // grouped list
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2269-                                                        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2270-                                                    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2271-                                                }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2272-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2273:                                                // ---------- notification entry ----------
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2274-                                                Rectangle {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2275-                                                    id: itemBox
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2276-                                                    visible: rowItem.rowType === "item"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2277-                                                    x: root.px(6)
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2316-                                                            event.accepted = root.scrollGroup(rowItem.groupName, d < 0 ? 1 : -1)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2317-                                                        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2318-                                                    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2319-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2320:                                                    // click an entry: close the panel and open the sending app
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2321-                                                    MouseArea {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2322-                                                        anchors.fill: parent
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2323-                                                        cursorShape: Qt.PointingHandCursor
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2324-                                                        onClicked: {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2325-                                                            root.openAppSoon({ appName: rowItem.appName, desktopEntry: "", actions: [] })
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2326:                                                            root.closePanel()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2327-                                                        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2328-                                                    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2329-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2330-                                                    Thumb {
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2421-                                                            selectionColor: Theme.alpha(Theme.text, 0.3)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2422-                                                            selectedTextColor: Theme.text
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2423-                                                            font.family: Theme.fontFamily
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2424-                                                            font.pixelSize: Math.round(root.fs(10) * root.ntx)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2425:                                                            Keys.onEscapePressed: root.closePanel()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2426-                                                            onSelectedTextChanged: selTimer.restart()
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2427-                                                            Timer {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2428-                                                                id: selTimer
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2429-                                                                interval: 450
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2638-                text: tl.sub
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2639-            }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2640-        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2641-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2642:        // blinking border while Bluetooth is connecting
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2643-        Rectangle {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2644-            visible: tl.blinking
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2645-            anchors.fill: parent
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2646-            radius: tl.radius
+
+========== ANIMATIONS ==========
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml:1:pragma ComponentBehavior: Bound
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-2-
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-3-import qs.components
+/home/ruby/.config/quickshell/modules/quicksettings/QuickSettings.qml-4-import qs.services
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1:pragma ComponentBehavior: Bound
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2-import qs.modules.osd
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-3-import qs.components
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-4-import qs.services
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-351-    // window is needed while the panel is open or toasts are showing
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-352-    readonly property bool wanted: panelOpen || (toasts && server.trackedNotifications.values.length > 0)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-353-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:354:    // mount / keep-alive / "ready to animate" logic lives in PopupLifecycle.qml
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-355-    PopupLifecycle {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-356-        id: life
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-357-        showing: root.wanted
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1397-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1398-            // Only the panel (or toast stack) receives input; clicks outside pass through.
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1399-            // The region uses inputRect (an untransformed twin of the panel), NOT the panel
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1400:            // itself: while it animates the panel is scaled/tilted, which would shrink the
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1401-            // region and leave dead areas. changed() is re-emitted because the region doesn't
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1402-            // always follow geometry changes on its own.
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1403-            mask: Region {
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1522-                            }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1523-                            Timer { id: copiedTimer; interval: 900; onTriggered: wrapper.copied = false }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1524-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1525:                            NumberAnimation {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1526-                                id: progAnim
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1527-                                target: wrapper
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1528-                                property: "lifeLeft"
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1529-                                from: 1
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1530-                                to: 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1531:                                duration: wrapper.lifetime
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1532-                                running: !wrapper.leaving && !wrapper.persistent && !wrapper.notificationClosed
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1533-                                paused: (root.toastHoverPause && hh.hovered) || wrapper.expanded || root.settingsOpenUi
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1534-                                onFinished: wrapper.close(true)
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1551-                                border.color: wrapper.critical ? root.cAccent : Theme.alpha(Theme.text, 0.12)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1552-                                opacity: wrapper.shown ? 1 : 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1553-                                y: wrapper.shown ? 0 : -(height + 20)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1554:                                Behavior on y { NumberAnimation { duration: root.toastAnim; easing.type: Easing.OutCubic } }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1555:                                Behavior on opacity { NumberAnimation { duration: root.toastAnim; easing.type: Easing.InOutQuad } }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1556-                                HoverHandler { id: hh }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1557-                                // left click: open the sending app + dismiss, right click: open notification settings
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1558-                                MouseArea {
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1641-                                        anchors.verticalCenter: parent.verticalCenter
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1642-                                        spacing: root.px(4)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1643-                                        opacity: hh.hovered ? 1 : 0.45
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1644:                                        Behavior on opacity { NumberAnimation { duration: 120 } }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1645-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1646-                                        IconBtn {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1647-                                            base: 22
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1709-                    open: life.opened && root.panelOpen
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1710-                    cacheContent: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1711-                    prewarm: false
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1712:                    fadeDuration: 260
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1713:                    popDuration: 340
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1714:                    tiltDuration: 380
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:1715:                    popEasing: Easing.OutCubic
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1716-                    closedScale: 0.7
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1717-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-1718-                    // Compact floating Control Center, fixed to the upper-right corner.
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2123-                                            clip: true
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2124-                                            spacing: root.px(6)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2125-                                            model: rows
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2126:                                            boundsBehavior: Flickable.StopAtBounds
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2127-                                            // history is capped at 100 entries, so keep every delegate alive:
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2128-                                            // contentHeight stays exact and the scroll position can be restored
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2129-                                            cacheBuffer: 100000
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2281-                                                    color: Theme.alpha(Theme.text, rowItem.copied ? Math.max(0.2, root.notifCardOpacity / 100 + 0.14)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2282-                                              : root.notifCardOpacity / 100)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2283-                                                    clip: heightAnim.running
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2284:                                                    Behavior on height {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2285:                                                        NumberAnimation { id: heightAnim; duration: 220; easing.type: Easing.OutCubic }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2286-                                                    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2287-                                                    transform: Translate { id: slideTr }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2288-                                                    HoverHandler { id: itemHover }
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2301-                                                    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2302-                                                    ParallelAnimation {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2303-                                                        id: enterAnim
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2304:                                                        NumberAnimation { target: slideTr; property: "y"; to: 0; duration: root.animMs * 2.2; easing.type: Easing.OutQuint }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2305:                                                        NumberAnimation { target: itemBox; property: "opacity"; to: 1; duration: root.animMs * 2.2; easing.type: Easing.OutQuint }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2306:                                                        NumberAnimation { target: itemBox; property: "scale"; to: 1; duration: root.animMs * 2.2; easing.type: Easing.OutQuint }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2307-                                                    }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2308-                                                    // wheel scrolls through the group's entries; at either end
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2309-                                                    // the event is passed on so the whole list scrolls
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2538-            font.pixelSize: Math.round(b.width * b.iconScale)
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2539-            color: area.containsMouse ? b.hoverTint : b.tint
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2540-            opacity: area.containsMouse ? 1 : b.restOpacity
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2541:            Behavior on color { ColorAnimation { duration: 120 } }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2542:            Behavior on opacity { NumberAnimation { duration: 120 } }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2543-        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2544-        MouseArea {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2545-            id: area
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2604-                                                   + (tlArea.pressed ? 0.10 : (tlArea.containsMouse || tl.activeFocus) ? 0.04 : 0)))
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2605-        border.width: tl.activeFocus ? 1 : 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2606-        border.color: root.cAccent
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2607:        Behavior on color { ColorAnimation { duration: 100 } }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2608-
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2609-        Keys.onPressed: function (event) {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2610-            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+--
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2650-            SequentialAnimation on opacity {
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2651-                running: tl.blinking && root.animMs > 0
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2652-                loops: Animation.Infinite
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2653:                NumberAnimation { to: 0.1; duration: 500; easing.type: Easing.InOutSine }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml:2654:                NumberAnimation { to: 1.0; duration: 500; easing.type: Easing.InOutSine }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2655-            }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2656-        }
+/home/ruby/.config/quickshell/modules/sidepanel/SidePanel.qml-2657-        WheelHandler {
+
+========== ICONS AND SVG ==========
+/home/ruby/.config/quickshell/state/cursor-previews-v3/Adwaita.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/Adwaita__pointer.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/Adwaita__text.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/capitaine-cursors-light.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/capitaine-cursors-light__pointer.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/capitaine-cursors-light__text.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/capitaine-cursors.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/capitaine-cursors__pointer.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/capitaine-cursors__text.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/Dot-cursors.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/Dot-cursors__pointer.png
+/home/ruby/.config/quickshell/state/cursor-previews-v3/Dot-cursors__text.png
+
+========== HYPRLAND CONFIG REFERENCES ==========
+/home/ruby/.config/hypr/look.lua.backup-20261221-140406-26-    decoration = {
+/home/ruby/.config/hypr/look.lua.backup-20261221-140406-27-        rounding = 8,
+/home/ruby/.config/hypr/look.lua.backup-20261221-140406:28:        blur = {
+/home/ruby/.config/hypr/look.lua.backup-20261221-140406-29-            enabled = true,
+/home/ruby/.config/hypr/look.lua.backup-20261221-140406-30-            size = 5,
+--
+/home/ruby/.config/hypr/look.lua.backup-20261221-140406-49-hl.animation({ leaf = "border",     enabled = true, speed = 5, bezier = "default" })
+/home/ruby/.config/hypr/look.lua.backup-20261221-140406-50-hl.animation({ leaf = "fade",       enabled = true, speed = 4, bezier = "default" })
+/home/ruby/.config/hypr/look.lua.backup-20261221-140406:51:hl.animation({ leaf = "workspaces", enabled = false, speed = 6, bezier = "default", style = "slidefade" }) -- styles: "slide", "slidefade", "slidevert", "slidefadevert"
+/home/ruby/.config/hypr/look.lua.backup-20261221-140406-52-
+--
+/home/ruby/.config/hypr/look.lua.backup-20261221-135836-26-    decoration = {
+/home/ruby/.config/hypr/look.lua.backup-20261221-135836-27-        rounding = 8,
+/home/ruby/.config/hypr/look.lua.backup-20261221-135836:28:        blur = {
+/home/ruby/.config/hypr/look.lua.backup-20261221-135836-29-            enabled = true,
+/home/ruby/.config/hypr/look.lua.backup-20261221-135836-30-            size = 5,
+--
+/home/ruby/.config/hypr/look.lua.backup-20261221-135836-49-hl.animation({ leaf = "border",     enabled = true, speed = 5, bezier = "default" })
+/home/ruby/.config/hypr/look.lua.backup-20261221-135836-50-hl.animation({ leaf = "fade",       enabled = true, speed = 4, bezier = "default" })
+/home/ruby/.config/hypr/look.lua.backup-20261221-135836:51:hl.animation({ leaf = "workspaces", enabled = true, speed = 6, bezier = "default", style = "slidefade" }) -- styles: "slide", "slidefade", "slidevert", "slidefadevert"
+/home/ruby/.config/hypr/look.lua.backup-20261221-135836-52-
+--
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-31-
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-32-do
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:33:    local f = os.getenv("HOME") .. "/.config/quickshell/state/binds.lua"
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-34-    local fh = io.open(f, "r")
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-35-    if fh then
+--
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-140-
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-141-bind(mainMod .. " + " .. terminal_key,      hl.dsp.exec_cmd(terminal))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:142:bind(mainMod .. " + " .. launcher_key,      hl.dsp.exec_cmd("qs ipc call launcher apps"))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:143:bind(mainMod .. " + " .. sidepanel_key,         hl.dsp.exec_cmd("qs ipc call sidepanel toggle"))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-144-bind(mainMod .. " + " .. files_key,         hl.dsp.exec_cmd(fileManager))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-145-bind(mainMod .. " + " .. browser_key,       hl.dsp.exec_cmd("python3 " .. home .. "/.config/hypr/scripts/default-browser.py"))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-146-bind(mainMod .. " + " .. close_key,         hl.dsp.window.close())
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:147:bind(mainMod .. " + " .. lock_key,          hl.dsp.exec_cmd("qs ipc call lock lock"))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:148:bind(mainMod .. " + " .. power_key,         hl.dsp.exec_cmd("qs ipc call powermenu toggle"))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:149:bind(mainMod .. " + " .. settings_key,      hl.dsp.exec_cmd("qs ipc call settings toggle"))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:150:bind(mainMod .. " + " .. wallpapers_key,    hl.dsp.exec_cmd("qs -n -p ~/.config/quickshell/modules/wallpapers"))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:151:bind(mainMod .. " + " .. colorpicker_key, hl.dsp.exec_cmd("qs ipc call colorpicker toggle"))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-152-bind(mainMod .. " + " .. fullscreen_key,    hl.dsp.window.fullscreen({ mode = 0 }))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:153:bind(mainMod .. " + " .. opacity_key,       hl.dsp.exec_cmd("qs ipc call launcher opacity"))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-154-bind(mainMod .. " + " .. theme_key,         hl.dsp.exec_cmd("python3 " .. home .. "/.config/43pr/bin/theme.py toggle"))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:155:bind(mainMod .. " + " .. todo_key,          hl.dsp.exec_cmd("qs ipc call todo toggle"))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-156-
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-157-bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-158-bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-159-
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:160:bind(mainMod .. " + " .. bar_key, hl.dsp.exec_cmd("qs ipc call bar toggle"))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:161:bind(mainMod .. " + " .. clipboard_key, hl.dsp.exec_cmd("qs ipc call launcher clipboard"))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-162-
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-163-bind(shot_key, hl.dsp.exec_cmd([==[sh -c '
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:164:conf="$HOME/.config/quickshell/state/screenshot.conf"
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-165-[ -r "$conf" ] && . "$conf"
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-166-stamp="$(date +%F_%H-%M-%S).png"
+--
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-174-grim "$file" || exit 1
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-175-if [ "${shot_full_clip:-1}" = 1 ]; then wl-copy --type image/png < "$file"; fi
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:176:qs ipc call screenshot notify "$file"
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-177-']==]))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-178-bind(shot_area_key, hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/screenshot-area.sh"))
+--
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-183--- Keys are stored as full chords (SUPER only if it was held), so mainMod is not prepended.
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-184-do
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:185:    local f = home .. "/.config/quickshell/state/custom_binds.lua"
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-186-    local fh = io.open(f, "r")
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-187-    if fh then
+--
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-252-bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { locked = true, repeating = true })
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-253-
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:254:-- Workspace binds use keycodes (physical keys) so they work on any layout
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-255--- (AZERTY, QWERTY, ...) and regardless of Num Lock.
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-256--- Index 1..10 = keys 1..9, 0.
+--
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-260-for i = 1, 10 do
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-261-    for _, code in ipairs({ numrow_codes[i], numpad_codes[i] }) do
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:262:        bind(mainMod .. " + code:" .. code, hl.dsp.focus({ workspace = i }))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:263:        bind(mainMod .. " + SHIFT + code:" .. code, hl.dsp.window.move({ workspace = i }))
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-264-    end
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-265-end
+--
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-292-wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-293-if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED; then m=true; else m=false; fi
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428:294:qs ipc call mic state "$m"
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-295-']==]
+/home/ruby/.config/hypr/keybinds.lua.backup-20261221-134428-296-bind(mainMod .. " + " .. mic_key, hl.dsp.exec_cmd(mic_toggle_cmd))
+--
+/home/ruby/.config/hypr/look.lua.backup-20261221-134428-26-    decoration = {
+/home/ruby/.config/hypr/look.lua.backup-20261221-134428-27-        rounding = 8,
+/home/ruby/.config/hypr/look.lua.backup-20261221-134428:28:        blur = {
+/home/ruby/.config/hypr/look.lua.backup-20261221-134428-29-            enabled = true,
+/home/ruby/.config/hypr/look.lua.backup-20261221-134428-30-            size = 5,
+--
+/home/ruby/.config/hypr/look.lua.backup-20261221-134428-49-hl.animation({ leaf = "border",     enabled = true, speed = 5, bezier = "default" })
+/home/ruby/.config/hypr/look.lua.backup-20261221-134428-50-hl.animation({ leaf = "fade",       enabled = true, speed = 4, bezier = "default" })
+/home/ruby/.config/hypr/look.lua.backup-20261221-134428:51:hl.animation({ leaf = "workspaces", enabled = true, speed = 6, bezier = "default", style = "slidefadevert" }) -- styles: "slide", "slidefade", "slidevert", "slidefadevert"
+/home/ruby/.config/hypr/look.lua.backup-20261221-134428-52-
+--
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-9-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-10-
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428:11:-- 2. Optional per-machine overrides written by the Quickshell display settings.
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-12---    The file may define globals such as MONITOR1 / MONITOR2 and extra hl.monitor() rules.
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-13---    It is optional: if missing or broken, the defaults above still apply.
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-14-local home = os.getenv("HOME")
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-15-if home then
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428:16:    local path = home .. "/.config/quickshell/state/display.lua"
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-17-    local f = io.open(path, "r")
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-18-    if f then
+--
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-22-end
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-23-
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428:24:-- 3. Workspace rules.
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-25---    MONITOR1 / MONITOR2 are only set if display.lua defined them. When they are
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428:26:--    nil the "monitor" key is left out, so workspaces simply live on whichever
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-27---    monitor is available (no invalid-monitor rules on single-screen setups).
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-28-local function ws_rule(id, monitor)
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428:29:    local rule = { workspace = tostring(id), default = true, persistent = true }
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-30-    if monitor and monitor ~= "" then
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-31-        rule.monitor = monitor
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-32-    end
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428:33:    hl.workspace_rule(rule)
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-34-end
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-35-
+--
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-38-end
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-39-
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428:40:-- Second-monitor workspaces: only created if a second monitor is configured.
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-41-if MONITOR2 and MONITOR2 ~= "" then
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-42-    for id = 5, 6 do
+--
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-45-end
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428-46-
+/home/ruby/.config/hypr/monitors.lua.backup-20261221-134428:47:-- hl.workspace_rule({ workspace = "name:gaming", monitor = MONITOR1, default = true })
+--
+/home/ruby/.config/hypr/hyprland.lua.before-custom-9-browser    = "brave"
+/home/ruby/.config/hypr/hyprland.lua.before-custom-10-
+/home/ruby/.config/hypr/hyprland.lua.before-custom:11:-- Overrides written by Quickshell (Settings > Configs): mainMod, browser.
+/home/ruby/.config/hypr/hyprland.lua.before-custom-12--- Must load before keybinds.lua, which reads these globals when binding.
+/home/ruby/.config/hypr/hyprland.lua.before-custom-13-do
+/home/ruby/.config/hypr/hyprland.lua.before-custom:14:    local f = os.getenv("HOME") .. "/.config/quickshell/state/prefs.lua"
+/home/ruby/.config/hypr/hyprland.lua.before-custom-15-    local fh = io.open(f, "r")
+/home/ruby/.config/hypr/hyprland.lua.before-custom-16-    if fh then
+--
+/home/ruby/.config/hypr/hyprland.lua.before-custom-24-
+/home/ruby/.config/hypr/hyprland.lua.before-custom-25-hl.on("hyprland.start", function()
+/home/ruby/.config/hypr/hyprland.lua.before-custom:26:    -- hl.exec_cmd("dunst") replaced with quickshell
+/home/ruby/.config/hypr/hyprland.lua.before-custom-27-    hl.exec_cmd("systemctl --user start hyprpolkitagent")
+/home/ruby/.config/hypr/hyprland.lua.before-custom-28-    hl.exec_cmd("nm-applet")
+--
+/home/ruby/.config/hypr/hyprland.lua.before-custom-33-    hl.exec_cmd("~/.config/hypr/scripts/live-wallpaper-pause.sh")
+/home/ruby/.config/hypr/hyprland.lua.before-custom-34-    hl.exec_cmd("QS_ICON_THEME=Papirus qs")
+/home/ruby/.config/hypr/hyprland.lua.before-custom:35:    hl.exec_cmd("sleep 3 && ~/.config/quickshell/modules/wallpapers/reactive.sh auto")
+/home/ruby/.config/hypr/hyprland.lua.before-custom-36-end)
+/home/ruby/.config/hypr/hyprland.lua.before-custom-37-
+--
+/home/ruby/.config/hypr/hyprland.lua.before-custom-39-
+/home/ruby/.config/hypr/hyprland.lua.before-custom-40-hl.env("XCURSOR_SIZE", "24")
+/home/ruby/.config/hypr/hyprland.lua.before-custom:41:-- Cursor theme/size saved by Quickshell (Settings > Input > Cursor).
+/home/ruby/.config/hypr/hyprland.lua.before-custom-42-do
+/home/ruby/.config/hypr/hyprland.lua.before-custom:43:    local f = os.getenv("HOME") .. "/.config/quickshell/state/cursor.lua"
+/home/ruby/.config/hypr/hyprland.lua.before-custom-44-    local fh = io.open(f, "r")
+/home/ruby/.config/hypr/hyprland.lua.before-custom-45-    if fh then
+--
+/home/ruby/.config/hypr/hyprland.lua.before-custom-82-})
+/home/ruby/.config/hypr/hyprland.lua.before-custom-83-
+/home/ruby/.config/hypr/hyprland.lua.before-custom:84:local f = os.getenv("HOME") .. "/.config/quickshell/state/devices.lua"
+/home/ruby/.config/hypr/hyprland.lua.before-custom-85-if io.open(f, "r") then dofile(f) end
+/home/ruby/.config/hypr/hyprland.lua.before-custom-86-
+--
+/home/ruby/.config/hypr/hyprland.lua.before-custom-91-require("look")
+/home/ruby/.config/hypr/hyprland.lua.before-custom-92-do
+/home/ruby/.config/hypr/hyprland.lua.before-custom:93:    local f = os.getenv("HOME") .. "/.config/quickshell/state/look.lua"
+/home/ruby/.config/hypr/hyprland.lua.before-custom-94-    local fh = io.open(f, "r")
+/home/ruby/.config/hypr/hyprland.lua.before-custom-95-    if fh then
+
+~ 
+❯ 
