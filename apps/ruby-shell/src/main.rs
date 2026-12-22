@@ -3,6 +3,7 @@ mod hyprland;
 mod media;
 mod metrics;
 
+use async_channel::{Sender, bounded};
 use chrono::Local;
 use gtk::prelude::*;
 use gtk::{
@@ -16,7 +17,6 @@ use std::{
     collections::HashSet,
     process::{Command, Stdio},
     rc::Rc,
-    sync::mpsc::{self, TryRecvError},
     thread,
     time::Duration,
 };
@@ -299,42 +299,31 @@ fn build_weather_page() -> GtkBox {
             result.set_text("Loading forecast…");
             refresh.set_sensitive(false);
 
-            let (sender, receiver) = mpsc::channel();
+            let (sender, receiver) = bounded(1);
             thread::spawn(move || {
                 let response = fetch_weather(&location);
-                let _ = sender.send(response);
+                let _ = sender.send_blocking(response);
             });
 
             let result_weak = result.downgrade();
             let refresh_weak = refresh.downgrade();
             let busy = busy.clone();
-            gtk::glib::timeout_add_local(Duration::from_millis(120), move || {
-                match receiver.try_recv() {
-                    Ok(response) => {
-                        if let Some(label) = result_weak.upgrade() {
-                            match response {
-                                Ok(text) => label.set_text(&text),
-                                Err(error) => label.set_text(&error),
-                            }
-                        }
-                        if let Some(button) = refresh_weak.upgrade() {
-                            button.set_sensitive(true);
-                        }
-                        busy.set(false);
-                        gtk::glib::ControlFlow::Break
+            gtk::glib::MainContext::default().spawn_local(async move {
+                let response = receiver
+                    .recv()
+                    .await
+                    .unwrap_or_else(|_| Err("Weather request ended unexpectedly.".into()));
+
+                if let Some(label) = result_weak.upgrade() {
+                    match response {
+                        Ok(text) => label.set_text(&text),
+                        Err(error) => label.set_text(&error),
                     }
-                    Err(TryRecvError::Disconnected) => {
-                        if let Some(label) = result_weak.upgrade() {
-                            label.set_text("Weather request ended unexpectedly.");
-                        }
-                        if let Some(button) = refresh_weak.upgrade() {
-                            button.set_sensitive(true);
-                        }
-                        busy.set(false);
-                        gtk::glib::ControlFlow::Break
-                    }
-                    Err(TryRecvError::Empty) => gtk::glib::ControlFlow::Continue,
                 }
+                if let Some(button) = refresh_weak.upgrade() {
+                    button.set_sensitive(true);
+                }
+                busy.set(false);
             });
         }
     });
@@ -524,7 +513,7 @@ fn build_notifications_page() -> GtkBox {
     page
 }
 
-fn build_media_page(commands: mpsc::Sender<MediaCommand>) -> (GtkBox, MediaUi) {
+fn build_media_page(commands: Sender<MediaCommand>) -> (GtkBox, MediaUi) {
     let page = make_page();
 
     let title = page_title("Nothing is playing");
@@ -552,7 +541,7 @@ fn build_media_page(commands: mpsc::Sender<MediaCommand>) -> (GtkBox, MediaUi) {
         if progress_guard.get() {
             return;
         }
-        let _ = seek_commands.send(MediaCommand::SeekTo(scale.value()));
+        let _ = seek_commands.try_send(MediaCommand::SeekTo(scale.value()));
     });
 
     timeline.append(&position_label);
@@ -579,14 +568,14 @@ fn build_media_page(commands: mpsc::Sender<MediaCommand>) -> (GtkBox, MediaUi) {
     next.set_sensitive(false);
 
     let cmd = commands.clone();
-    previous.connect_clicked(move |_| { let _ = cmd.send(MediaCommand::Previous); });
+    previous.connect_clicked(move |_| { let _ = cmd.try_send(MediaCommand::Previous); });
     let cmd = commands.clone();
-    seek_back.connect_clicked(move |_| { let _ = cmd.send(MediaCommand::SeekBackward); });
+    seek_back.connect_clicked(move |_| { let _ = cmd.try_send(MediaCommand::SeekBackward); });
     let cmd = commands.clone();
-    play_button.connect_clicked(move |_| { let _ = cmd.send(MediaCommand::PlayPause); });
+    play_button.connect_clicked(move |_| { let _ = cmd.try_send(MediaCommand::PlayPause); });
     let cmd = commands.clone();
-    seek_forward.connect_clicked(move |_| { let _ = cmd.send(MediaCommand::SeekForward); });
-    next.connect_clicked(move |_| { let _ = commands.send(MediaCommand::Next); });
+    seek_forward.connect_clicked(move |_| { let _ = cmd.try_send(MediaCommand::SeekForward); });
+    next.connect_clicked(move |_| { let _ = commands.try_send(MediaCommand::Next); });
 
     for button in [&previous, &seek_back, &play_button, &seek_forward, &next] {
         controls.append(button);
@@ -719,7 +708,7 @@ fn build_control_center_page(stack: &Stack) -> GtkBox {
 
 fn build_popup(
     cloud: &MenuButton,
-    media_commands: mpsc::Sender<MediaCommand>,
+    media_commands: Sender<MediaCommand>,
 ) -> (Popover, Stack, MediaUi) {
     let popover = Popover::new();
     popover.set_autohide(true);
@@ -1106,14 +1095,16 @@ fn main() -> gtk::glib::ExitCode {
             return;
         }
 
-        let (shell_command_tx, shell_command_rx) = mpsc::channel();
-        if let Err(error) = commands::start(shell_command_tx) {
-            eprintln!("RubyShell command socket: {error}");
-            return;
-        }
+        let shell_command_rx = match commands::start() {
+            Ok(receiver) => receiver,
+            Err(error) => {
+                eprintln!("RubyShell command socket: {error}");
+                return;
+            }
+        };
 
         let media_bridge = media::start();
-        let media_updates = Rc::new(RefCell::new(media_bridge.updates));
+        let media_updates = media_bridge.updates;
         let media_commands = media_bridge.commands;
 
         let mut bars = Vec::new();
@@ -1209,23 +1200,18 @@ fn main() -> gtk::glib::ExitCode {
 
         // Hyprland event socket wakes the UI bridge; the state query happens
         // only after a relevant event, not on a perpetual shell-out loop.
-        let (event_tx, event_rx) = mpsc::channel();
+        let (event_tx, event_rx) = bounded(1);
         hyprland::spawn_event_listener(event_tx);
 
         let event_bars = bars.clone();
-        gtk::glib::timeout_add_local(Duration::from_millis(180), move || {
-            let mut changed = false;
-            while event_rx.try_recv().is_ok() {
-                changed = true;
-            }
-            if changed {
+        gtk::glib::MainContext::default().spawn_local(async move {
+            while event_rx.recv().await.is_ok() {
                 if let Ok(state) = hyprland::query_state() {
                     for bar in event_bars.borrow().iter() {
                         update_workspaces(bar, &state);
                     }
                 }
             }
-            gtk::glib::ControlFlow::Continue
         });
 
         // One shared low-frequency sampler feeds every output.
@@ -1283,8 +1269,8 @@ fn main() -> gtk::glib::ExitCode {
         // Hotkey commands are handled on GTK's main thread and routed to
         // the bar on Hyprland's currently focused monitor.
         let command_bars = bars.clone();
-        gtk::glib::timeout_add_local(Duration::from_millis(80), move || {
-            while let Ok(command) = shell_command_rx.try_recv() {
+        gtk::glib::MainContext::default().spawn_local(async move {
+            while let Ok(command) = shell_command_rx.recv().await {
                 let current_state = hyprland::query_state().ok();
                 let focused = current_state.as_ref()
                     .and_then(|state| state.focused_monitor().map(str::to_string));
@@ -1339,23 +1325,17 @@ fn main() -> gtk::glib::ExitCode {
                     }
                 }
             }
-            gtk::glib::ControlFlow::Continue
         });
 
         // A tiny local channel bridge moves MPRIS event snapshots onto GTK's
         // main thread. MPRIS itself waits for D-Bus events on its worker.
         let media_bars = bars.clone();
-        gtk::glib::timeout_add_local(Duration::from_millis(150), move || {
-            let mut latest = None;
-            while let Ok(update) = media_updates.borrow_mut().try_recv() {
-                latest = Some(update);
-            }
-            if let Some(update) = latest {
+        gtk::glib::MainContext::default().spawn_local(async move {
+            while let Ok(update) = media_updates.recv().await {
                 for bar in media_bars.borrow().iter() {
                     update_media(&bar.media, update.as_ref());
                 }
             }
-            gtk::glib::ControlFlow::Continue
         });
     });
 
