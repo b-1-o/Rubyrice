@@ -21,7 +21,7 @@ See [docs/design-spec.md](docs/design-spec.md) for the agreed interaction contra
 
 | Area | Implemented in this branch | Still requires verification or implementation |
 |---|---|---|
-| RubyShell bar | GTK4 Layer Shell window per GDK monitor; hotplug model listener; CPU/RAM, optional GPU busy percentage and battery sampling; compact clock; local workspace indicators | Visual validation on the user's two-monitor layout; hardware-specific GPU telemetry; settings for clock and monitor mapping |
+| RubyShell bar | GTK4 Layer Shell window per GDK monitor; hotplug model listener; CPU/RAM, AMD sysfs or optional Intel `intel_gpu_top` utilization, battery sampling; compact clock; local workspace indicators | Visual validation on the user's two-monitor layout; GPU counters depend on kernel permissions; settings for clock and monitor mapping |
 | Hyprland IPC | Reads monitor/workspace JSON; listens to workspace and monitor events; command socket supports popup toggles and monitor-local previous/next | Merge the supplied keybind fragment only after checking the user's complete existing keybinds |
 | Popups | One cloud-anchored GTK popover with pages for Control Center, weather, calendar, network, Bluetooth, sound, brightness, notifications and media; autohide enabled | Test outside-click behavior on the actual Wayland session; improve live refresh and device selection |
 | Launcher | GIO application list, case-insensitive search, app launch, same shared popover | Keyboard navigation and visual testing |
