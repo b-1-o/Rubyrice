@@ -198,3 +198,55 @@
 /* The shell follows the live 30px full-width Quickshell strip, not a floating capsule. */
 .ruby-shell-window { background: transparent; }
 .ruby-battery { min-height: 22px; }
+
+
+/* Control Center: two live status tiles and a separate output control surface. */
+.ruby-quick-tile {
+    min-height: 100px;
+    padding: 12px 13px;
+    border: 1px solid rgba(255,255,255,.115);
+    border-radius: 14px;
+    background-color: rgba(255,255,255,.055);
+    color: rgba(255,255,255,.94);
+    box-shadow: none;
+}
+.ruby-quick-tile:hover {
+    background-color: rgba(255,255,255,.095);
+    border-color: rgba(255,255,255,.18);
+}
+.ruby-quick-tile-active {
+    background-color: rgba(255,255,255,.105);
+    border-color: rgba(255,255,255,.23);
+}
+.ruby-tile-title {
+    color: rgba(255,255,255,.94);
+    font-size: 12px;
+    font-weight: 620;
+}
+.ruby-tile-state {
+    color: rgba(255,255,255,.60);
+    font-size: 10.5px;
+}
+.ruby-control-section {
+    padding: 13px;
+    border: 1px solid rgba(255,255,255,.11);
+    border-radius: 14px;
+    background-color: rgba(255,255,255,.045);
+}
+.ruby-control-section scale trough {
+    min-height: 5px;
+    border-radius: 99px;
+    background-color: rgba(255,255,255,.15);
+}
+.ruby-control-section scale highlight {
+    border-radius: 99px;
+    background-color: rgba(255,255,255,.85);
+}
+.ruby-control-section scale slider {
+    min-width: 13px;
+    min-height: 13px;
+    border: 1px solid rgba(255,255,255,.40);
+    border-radius: 99px;
+    background-color: rgba(255,255,255,.96);
+    box-shadow: none;
+}
