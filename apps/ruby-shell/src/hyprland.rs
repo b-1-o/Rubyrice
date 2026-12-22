@@ -1,10 +1,10 @@
+use async_channel::{Sender, TrySendError};
 use serde_json::Value;
 use std::{
     env,
     io::{BufRead, BufReader, Read, Write},
     os::unix::net::UnixStream,
     path::PathBuf,
-    sync::mpsc::Sender,
     thread,
     time::Duration,
 };
@@ -98,7 +98,7 @@ pub fn dispatch_workspace(id: i64) -> Result<(), String> {
 }
 
 pub fn adjacent_workspace(first: i64, active: i64, direction: i8) -> i64 {
-    let current_index = (active - first).clamp(0, 2);
+    let current_index = active.saturating_sub(first).clamp(0, 2);
     let next_index = if direction < 0 {
         (current_index + 2) % 3
     } else {
@@ -174,7 +174,10 @@ pub fn spawn_event_listener(sender: Sender<()>) {
                                 || event.starts_with("monitorremoved>>")
                                 || event.starts_with("renameworkspace>>")
                             {
-                                if sender.send(()).is_err() { return; }
+                                match sender.try_send(()) {
+                                    Ok(()) | Err(TrySendError::Full(())) => {}
+                                    Err(TrySendError::Closed(())) => return,
+                                }
                             }
                         }
                         Err(_) => break,
