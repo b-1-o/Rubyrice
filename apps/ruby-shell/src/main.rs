@@ -365,7 +365,7 @@ fn build_launcher_page(popover: &Popover) -> GtkBox {
         button.set_halign(Align::Fill);
         button.add_css_class("ruby-launcher-item");
         let launch_app = app.clone();
-        let popup = popover.clone();
+        let popup = popover.downgrade();
         button.connect_clicked(move |_| {
             if let Err(error) = launch_app.launch(
                 &[],
@@ -373,7 +373,9 @@ fn build_launcher_page(popover: &Popover) -> GtkBox {
             ) {
                 eprintln!("RubyShell: cannot launch application: {error}");
             }
-            popup.popdown();
+            if let Some(popup) = popup.upgrade() {
+                popup.popdown();
+            }
         });
         row.set_child(Some(&button));
         list.append(&row);
@@ -420,8 +422,12 @@ fn build_control_center_page(stack: &Stack) -> GtkBox {
         inner.append(&label);
         button.set_child(Some(&inner));
         button.add_css_class("ruby-quick-tile");
-        let target = stack.clone();
-        button.connect_clicked(move |_| target.set_visible_child_name(page_name));
+        let target = stack.downgrade();
+        button.connect_clicked(move |_| {
+            if let Some(stack) = target.upgrade() {
+                stack.set_visible_child_name(page_name);
+            }
+        });
         grid.attach(&button, (index % 2) as i32, (index / 2) as i32, 1, 1);
     }
 
@@ -465,9 +471,11 @@ fn build_popup(
 
     for (name, icon, tooltip) in nav_items {
         let button = icon_button(icon, tooltip);
-        button.connect_clicked({
-            let stack = stack.clone();
-            move |_| { stack.set_visible_child_name(name); }
+        let stack_weak = stack.downgrade();
+        button.connect_clicked(move |_| {
+            if let Some(stack) = stack_weak.upgrade() {
+                stack.set_visible_child_name(name);
+            }
         });
         navigation.append(&button);
     }
@@ -671,18 +679,20 @@ fn create_bar(
 
     let cloud_click = gtk::GestureClick::new();
     cloud_click.set_propagation_phase(gtk::PropagationPhase::Capture);
-    cloud_click.connect_pressed({
-        let stack = stack.clone();
-        move |_, _, _, _| stack.set_visible_child_name("weather")
+    let cloud_stack = stack.downgrade();
+    cloud_click.connect_pressed(move |_, _, _, _| {
+        if let Some(stack) = cloud_stack.upgrade() {
+            stack.set_visible_child_name("weather");
+        }
     });
     cloud.add_controller(cloud_click);
 
     let scroll = EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
-    scroll.connect_scroll({
-        let popover = popover.clone();
-        let stack = stack.clone();
-        move |_, _, dy| {
-            if dy.abs() > 0.0 {
+    let scroll_popover = popover.downgrade();
+    let scroll_stack = stack.downgrade();
+    scroll.connect_scroll(move |_, _, dy| {
+        if dy.abs() > 0.0 {
+            if let (Some(popover), Some(stack)) = (scroll_popover.upgrade(), scroll_stack.upgrade()) {
                 let next = if stack.visible_child_name().as_deref() == Some("calendar") {
                     "weather"
                 } else {
@@ -693,8 +703,8 @@ fn create_bar(
                     popover.popup();
                 }
             }
-            gtk::glib::Propagation::Stop
         }
+        gtk::glib::Propagation::Stop
     });
     cloud.add_controller(scroll);
 
