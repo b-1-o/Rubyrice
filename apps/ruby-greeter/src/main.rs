@@ -1,5 +1,6 @@
 mod auth;
 
+use async_channel::{Receiver, Sender, unbounded};
 use auth::AuthEvent;
 use gtk::prelude::*;
 use gtk::{
@@ -12,8 +13,7 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
     rc::Rc,
-    sync::mpsc::{self, Receiver, Sender},
-    time::Duration,
+    sync::mpsc::Sender as ReplySender,
 };
 
 const APP_ID: &str = "dev.rubyrice.Greeter";
@@ -30,7 +30,7 @@ struct Form {
     status: Label,
     submit: Button,
     busy: Rc<Cell<bool>>,
-    current_reply: Rc<RefCell<Option<Sender<Option<String>>>>>,
+    current_reply: Rc<RefCell<Option<ReplySender<Option<String>>>>>,
 }
 
 fn wallpaper_path() -> PathBuf {
@@ -90,7 +90,7 @@ fn add_auth_form(
     card.append(&submit);
 
     let busy = Rc::new(Cell::new(false));
-    let current_reply: Rc<RefCell<Option<Sender<Option<String>>>>> =
+    let current_reply: Rc<RefCell<Option<ReplySender<Option<String>>>>> =
         Rc::new(RefCell::new(None));
 
     submit.connect_clicked({
@@ -154,8 +154,8 @@ fn add_auth_form(
     let busy = form.busy.clone();
     let current_reply = form.current_reply.clone();
 
-    gtk::glib::timeout_add_local(Duration::from_millis(80), move || {
-        while let Ok(event) = events.try_recv() {
+    gtk::glib::MainContext::default().spawn_local(async move {
+        while let Ok(event) = events.recv().await {
             match event {
                 AuthEvent::Prompt {
                     message,
@@ -209,7 +209,6 @@ fn add_auth_form(
                 }
             }
         }
-        gtk::glib::ControlFlow::Continue
     });
 
     (card, form)
@@ -312,7 +311,7 @@ fn create_real_greeter(app: &Application) {
     let Some(monitor) = card_monitor.or(primary) else { return; };
     let geometry = monitor.geometry();
 
-    let (event_sender, event_receiver) = mpsc::channel();
+    let (event_sender, event_receiver) = unbounded();
     let (card, _form) = add_auth_form(event_receiver, event_sender, true);
 
     let card_window = ApplicationWindow::builder()
@@ -398,7 +397,7 @@ fn create_preview(app: &Application) {
     dim.add_css_class("ruby-greeter-scrim");
     overlay.add_overlay(&dim);
 
-    let (event_sender, event_receiver) = mpsc::channel();
+    let (event_sender, event_receiver) = unbounded();
     let (card, _form) = add_auth_form(event_receiver, event_sender, false);
     card.set_halign(Align::Center);
     card.set_valign(Align::Center);
