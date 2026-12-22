@@ -31,6 +31,9 @@ struct MediaUi {
     trigger: Button,
     title: Label,
     artist: Label,
+    album: Label,
+    artwork: Picture,
+    artwork_uri: RefCell<Option<String>>,
     play_icon: Image,
     play_button: Button,
     previous: Button,
@@ -520,8 +523,26 @@ fn build_media_page(commands: Sender<MediaCommand>) -> (GtkBox, MediaUi) {
     title.set_wrap(true);
     let artist = muted_label("");
     artist.set_wrap(true);
-    page.append(&title);
-    page.append(&artist);
+    let album = muted_label("");
+    album.set_wrap(true);
+    album.set_visible(false);
+
+    let artwork = Picture::new();
+    artwork.set_size_request(60, 60);
+    artwork.set_can_shrink(true);
+    artwork.set_content_fit(gtk::ContentFit::Cover);
+    artwork.set_visible(false);
+    artwork.add_css_class("ruby-media-artwork");
+
+    let heading = GtkBox::new(Orientation::Horizontal, 12);
+    let metadata = GtkBox::new(Orientation::Vertical, 4);
+    metadata.set_hexpand(true);
+    metadata.append(&title);
+    metadata.append(&artist);
+    metadata.append(&album);
+    heading.append(&artwork);
+    heading.append(&metadata);
+    page.append(&heading);
 
     let timeline = GtkBox::new(Orientation::Horizontal, 8);
     let position_label = Label::new(Some("0:00"));
@@ -591,6 +612,9 @@ fn build_media_page(commands: Sender<MediaCommand>) -> (GtkBox, MediaUi) {
             trigger: media_button,
             title,
             artist,
+            album,
+            artwork,
+            artwork_uri: RefCell::new(None),
             play_icon,
             play_button,
             previous,
@@ -795,6 +819,11 @@ fn update_media(ui: &MediaUi, state: Option<&MediaInfo>) {
         ui.trigger.set_visible(false);
         ui.title.set_text("Nothing is playing");
         ui.artist.set_text("");
+        ui.album.set_text("");
+        ui.album.set_visible(false);
+        ui.artwork.set_file(None::<&gtk::gio::File>);
+        ui.artwork.set_visible(false);
+        *ui.artwork_uri.borrow_mut() = None;
         ui.previous.set_sensitive(false);
         ui.next.set_sensitive(false);
         ui.seek_back.set_sensitive(false);
@@ -815,6 +844,29 @@ fn update_media(ui: &MediaUi, state: Option<&MediaInfo>) {
     ui.trigger.set_visible(has_media);
     ui.title.set_text(if info.title.is_empty() { &info.identity } else { &info.title });
     ui.artist.set_text(if info.artist.is_empty() { &info.identity } else { &info.artist });
+    ui.album.set_text(&info.album);
+    ui.album.set_visible(!info.album.trim().is_empty());
+
+    if ui.artwork_uri.borrow().as_deref() != info.art_url.as_deref() {
+        *ui.artwork_uri.borrow_mut() = info.art_url.clone();
+        let art_file = info.art_url.as_deref().and_then(|uri| {
+            if uri.starts_with("file://") {
+                let file = gtk::gio::File::for_uri(uri);
+                file.path().is_some_and(|path| path.is_file()).then_some(file)
+            } else {
+                let path = std::path::Path::new(uri);
+                path.is_file().then(|| gtk::gio::File::for_path(path))
+            }
+        });
+        if let Some(file) = art_file {
+            ui.artwork.set_file(Some(&file));
+            ui.artwork.set_visible(true);
+        } else {
+            ui.artwork.set_file(None::<&gtk::gio::File>);
+            ui.artwork.set_visible(false);
+        }
+    }
+
     ui.previous.set_sensitive(info.can_previous);
     ui.next.set_sensitive(info.can_next);
     ui.seek_back.set_sensitive(info.can_seek);
@@ -1234,6 +1286,10 @@ fn main() -> gtk::glib::ExitCode {
                     .map(|value| format!("CPU {:.0}%", value))
                     .unwrap_or_else(|| "CPU —".to_string()));
                 bar.ram.set_text(&format!("RAM {:.1} GiB", metrics.ram_used_gib));
+                bar.ram.set_tooltip_text(Some(&format!(
+                    "{:.1} GiB used of {:.1} GiB total",
+                    metrics.ram_used_gib, metrics.ram_total_gib
+                )));
                 bar.gpu.set_text(&metrics.gpu_percent
                     .map(|value| format!("GPU {:.0}%", value))
                     .unwrap_or_else(|| "GPU —".to_string()));
