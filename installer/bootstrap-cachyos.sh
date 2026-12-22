@@ -35,6 +35,7 @@ sudo pacman -Syu --needed \
     wireplumber \
     brightnessctl \
     mako \
+    curl \
     adwaita-icon-theme \
     papirus-icon-theme
 

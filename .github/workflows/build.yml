@@ -52,6 +52,9 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all -- --check
 
+      - name: Validate installer scripts
+        run: bash -n installer/*.sh
+
       - name: Check workspace
         run: cargo check --workspace
 

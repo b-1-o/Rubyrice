@@ -57,7 +57,7 @@ In another terminal, open the greeter preview:
 cargo run -p ruby-greeter
 ```
 
-The bar uses the installed GTK4 Layer Shell library. The greeter preview is a small transparent GTK window; it shows the wallpaper already displayed by Hyprland behind the glass surface. For real compositor blur, a narrow Hyprland window rule will be added after the visual prototype is validated.
+Weather uses Open-Meteo and stores the selected city locally in `$XDG_CONFIG_HOME/rubyrice/weather-city` (or `~/.config/rubyrice/weather-city`). The forecast request runs only when the weather page is refreshed. The bar uses the installed GTK4 Layer Shell library. The greeter preview is a small transparent GTK window; it shows the wallpaper already displayed by Hyprland behind the glass surface. For real compositor blur, a narrow Hyprland window rule will be added after the visual prototype is validated.
 
 ## System requirements
 
