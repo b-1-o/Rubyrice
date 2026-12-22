@@ -12,7 +12,7 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
     rc::Rc,
-    sync::mpsc::{self, Receiver, Sender, TryRecvError},
+    sync::mpsc::{self, Receiver, Sender},
     time::Duration,
 };
 
@@ -50,7 +50,6 @@ fn icon_button(icon: &str, tooltip: &str) -> Button {
 }
 
 fn add_auth_form(
-    app: &Application,
     events: Receiver<AuthEvent>,
     event_sender: Sender<AuthEvent>,
     real_mode: bool,
@@ -216,7 +215,7 @@ fn add_auth_form(
     (card, form)
 }
 
-fn add_firmware_actions(app: &Application, real_mode: bool) -> GtkBox {
+fn add_firmware_actions(real_mode: bool) -> GtkBox {
     let actions = GtkBox::new(Orientation::Horizontal, 10);
     actions.add_css_class("ruby-greeter-actions");
     actions.set_halign(Align::Center);
@@ -314,7 +313,7 @@ fn create_real_greeter(app: &Application) {
     let geometry = monitor.geometry();
 
     let (event_sender, event_receiver) = mpsc::channel();
-    let (card, _form) = add_auth_form(app, event_receiver, event_sender, true);
+    let (card, _form) = add_auth_form(event_receiver, event_sender, true);
 
     let card_window = ApplicationWindow::builder()
         .application(app)
@@ -345,7 +344,7 @@ fn create_real_greeter(app: &Application) {
     card_window.set_child(Some(&card));
     card_window.present();
 
-    let action_row = add_firmware_actions(app, true);
+    let action_row = add_firmware_actions(true);
     let actions_window = ApplicationWindow::builder()
         .application(app)
         .title("RubyGreeter actions")
@@ -400,12 +399,12 @@ fn create_preview(app: &Application) {
     overlay.add_overlay(&dim);
 
     let (event_sender, event_receiver) = mpsc::channel();
-    let (card, _form) = add_auth_form(app, event_receiver, event_sender, false);
+    let (card, _form) = add_auth_form(event_receiver, event_sender, false);
     card.set_halign(Align::Center);
     card.set_valign(Align::Center);
     overlay.add_overlay(&card);
 
-    let actions = add_firmware_actions(app, false);
+    let actions = add_firmware_actions(false);
     actions.set_margin_bottom(24);
     actions.set_valign(Align::End);
     overlay.add_overlay(&actions);
