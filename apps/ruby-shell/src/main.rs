@@ -8,7 +8,7 @@ use chrono::Local;
 use gtk::prelude::*;
 use gtk::{
     Align, Application, ApplicationWindow, Box as GtkBox, Button, Calendar, CenterBox,
-    EventControllerScroll, Image, Label, MenuButton, Orientation, Popover, Scale, Stack,
+    EventControllerScroll, Image, Label, MenuButton, Orientation, Picture, Popover, Scale, Stack,
 };
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use media::{MediaCommand, MediaInfo};
