@@ -79,7 +79,7 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
             }
 
             let Some(socket_path) = env::var_os("GREETD_SOCK") else {
-                let _ = events.send(AuthEvent::Failed(
+                let _ = events.send_blocking(AuthEvent::Failed(
                     "greetd IPC is unavailable. This is preview mode.".into(),
                 ));
                 return;
@@ -88,7 +88,7 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
             let mut stream = match UnixStream::connect(socket_path) {
                 Ok(stream) => stream,
                 Err(_) => {
-                    let _ = events.send(AuthEvent::Failed(
+                    let _ = events.send_blocking(AuthEvent::Failed(
                         "Cannot connect to the login service.".into(),
                     ));
                     return;
@@ -99,7 +99,7 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
                 username: username.trim().to_string(),
             };
             if send_request(&mut stream, &request).is_err() {
-                let _ = events.send(AuthEvent::Failed(
+                let _ = events.send_blocking(AuthEvent::Failed(
                     "Cannot start the login conversation.".into(),
                 ));
                 return;
@@ -109,7 +109,7 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
                 let response = match read_response(&mut stream) {
                     Ok(response) => response,
                     Err(_) => {
-                        let _ = events.send(AuthEvent::Failed(
+                        let _ = events.send_blocking(AuthEvent::Failed(
                             "The login service disconnected.".into(),
                         ));
                         return;
@@ -130,7 +130,7 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
                         };
 
                         if send_request(&mut stream, &request).is_err() {
-                            let _ = events.send(AuthEvent::Failed(
+                            let _ = events.send_blocking(AuthEvent::Failed(
                                 "Could not request the Hyprland session.".into(),
                             ));
                             return;
@@ -138,20 +138,20 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
 
                         match read_response(&mut stream) {
                             Ok(Response::Success) => {
-                                let _ = events.send(AuthEvent::Started);
+                                let _ = events.send_blocking(AuthEvent::Started);
                             }
                             Ok(Response::Error { description, .. }) => {
-                                let _ = events.send(AuthEvent::Failed(format!(
+                                let _ = events.send_blocking(AuthEvent::Failed(format!(
                                     "Session could not start: {description}"
                                 )));
                             }
                             Ok(Response::AuthMessage { .. }) => {
-                                let _ = events.send(AuthEvent::Failed(
+                                let _ = events.send_blocking(AuthEvent::Failed(
                                     "Unexpected prompt while starting the session.".into(),
                                 ));
                             }
                             Err(_) => {
-                                let _ = events.send(AuthEvent::Failed(
+                                let _ = events.send_blocking(AuthEvent::Failed(
                                     "No response from the session manager.".into(),
                                 ));
                             }
@@ -162,14 +162,14 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
                         auth_message_type: AuthMessageType::Info,
                         auth_message,
                     } => {
-                        let _ = events.send(AuthEvent::Notice(auth_message));
+                        let _ = events.send_blocking(AuthEvent::Notice(auth_message));
                         if send_request(
                             &mut stream,
                             &Request::PostAuthMessageResponse { response: None },
                         )
                         .is_err()
                         {
-                            let _ = events.send(AuthEvent::Failed(
+                            let _ = events.send_blocking(AuthEvent::Failed(
                                 "Could not continue authentication.".into(),
                             ));
                             return;
@@ -179,14 +179,14 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
                         auth_message_type: AuthMessageType::Error,
                         auth_message,
                     } => {
-                        let _ = events.send(AuthEvent::Notice(auth_message));
+                        let _ = events.send_blocking(AuthEvent::Notice(auth_message));
                         if send_request(
                             &mut stream,
                             &Request::PostAuthMessageResponse { response: None },
                         )
                         .is_err()
                         {
-                            let _ = events.send(AuthEvent::Failed(
+                            let _ = events.send_blocking(AuthEvent::Failed(
                                 "Could not continue authentication.".into(),
                             ));
                             return;
@@ -199,7 +199,7 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
                         if let Err(error) =
                             prompt(&mut stream, &events, auth_message, false)
                         {
-                            let _ = events.send(AuthEvent::Failed(error));
+                            let _ = events.send_blocking(AuthEvent::Failed(error));
                             return;
                         }
                     }
@@ -210,7 +210,7 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
                         if let Err(error) =
                             prompt(&mut stream, &events, auth_message, true)
                         {
-                            let _ = events.send(AuthEvent::Failed(error));
+                            let _ = events.send_blocking(AuthEvent::Failed(error));
                             return;
                         }
                     }
@@ -218,7 +218,7 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
                         error_type: ErrorType::AuthError,
                         ..
                     } => {
-                        let _ = events.send(AuthEvent::Failed(
+                        let _ = events.send_blocking(AuthEvent::Failed(
                             "Authentication failed. Check your login details.".into(),
                         ));
                         return;
@@ -227,7 +227,7 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
                         error_type: ErrorType::Error,
                         description,
                     } => {
-                        let _ = events.send(AuthEvent::Failed(description));
+                        let _ = events.send_blocking(AuthEvent::Failed(description));
                         return;
                     }
                 }
