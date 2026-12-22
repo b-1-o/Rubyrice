@@ -1,3 +1,4 @@
+use async_channel::{Receiver, bounded};
 use std::{
     fs,
     io::{Read, Write},
@@ -6,7 +7,6 @@ use std::{
         net::{UnixListener, UnixStream},
     },
     path::PathBuf,
-    sync::mpsc::Sender,
     thread,
 };
 
@@ -62,9 +62,9 @@ pub fn send(command: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Start the local command endpoint. This is one worker thread waiting on
-/// a Unix socket; commands are forwarded to GTK's main thread via a channel.
-pub fn start(sender: Sender<ShellCommand>) -> Result<(), String> {
+/// Start the local command endpoint and return an async receiver. The socket
+/// worker blocks on I/O; the GTK main context wakes only when a command arrives.
+pub fn start() -> Result<Receiver<ShellCommand>, String> {
     let path = socket_path()?;
     let parent = path
         .parent()
@@ -84,6 +84,7 @@ pub fn start(sender: Sender<ShellCommand>) -> Result<(), String> {
     fs::set_permissions(&path, fs::Permissions::from_mode(0o600))
         .map_err(|error| error.to_string())?;
 
+    let (sender, receiver) = bounded(16);
     thread::Builder::new()
         .name("ruby-shell-command-socket".into())
         .spawn(move || {
@@ -95,16 +96,16 @@ pub fn start(sender: Sender<ShellCommand>) -> Result<(), String> {
                 if stream.read_to_string(&mut value).is_err() {
                     continue;
                 }
-                if let Some(command) = ShellCommand::parse(&value) {
-                    if sender.send(command).is_err() {
-                        break;
-                    }
+                if let Some(command) = ShellCommand::parse(&value)
+                    && sender.send_blocking(command).is_err()
+                {
+                    break;
                 }
             }
         })
         .map_err(|error| error.to_string())?;
 
-    Ok(())
+    Ok(receiver)
 }
 
 #[cfg(test)]
