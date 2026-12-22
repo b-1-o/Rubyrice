@@ -13,6 +13,7 @@ use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use media::{MediaCommand, MediaInfo};
 use std::{
     cell::{Cell, RefCell},
+    collections::HashSet,
     process::{Command, Stdio},
     rc::Rc,
     sync::mpsc::{self, TryRecvError},
@@ -43,6 +44,7 @@ struct MediaUi {
 }
 
 struct BarWidgets {
+    window: ApplicationWindow,
     connector: String,
     first_workspace: i64,
     cpu: Label,
@@ -182,6 +184,8 @@ fn fetch_weather(city: &str) -> Result<String, String> {
             "--data-urlencode", "current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m",
             "--data-urlencode", "daily=weather_code,temperature_2m_max,temperature_2m_min",
             "--data-urlencode", "forecast_days=5",
+            "--data-urlencode", "temperature_unit=fahrenheit",
+            "--data-urlencode", "wind_speed_unit=mph",
             "--data-urlencode", "timezone=auto",
         ])
         .stdin(Stdio::null())
@@ -203,18 +207,18 @@ fn fetch_weather(city: &str) -> Result<String, String> {
     let code = current.get("weather_code").and_then(|value| value.as_i64()).unwrap_or(-1);
 
     let mut summary = format!(
-        "{place}{region_suffix}  ·  {temperature:.0}°  ·  {}",
+        "{place}{region_suffix}  ·  {temperature:.0}°F  ·  {}",
         weather_code_text(code),
         region_suffix = if region.is_empty() { String::new() } else { format!(", {region}") },
     );
     if let Some(value) = feels_like {
-        summary.push_str(&format!("\nFeels like {value:.0}°"));
+        summary.push_str(&format!("\nFeels like {value:.0}°F"));
     }
     if let Some(value) = humidity {
         summary.push_str(&format!("  ·  Humidity {value}%"));
     }
     if let Some(value) = wind {
-        summary.push_str(&format!("  ·  Wind {value:.0} km/h"));
+        summary.push_str(&format!("  ·  Wind {value:.0} mph"));
     }
 
     if let Some(daily) = data.get("daily") {
@@ -425,7 +429,7 @@ fn build_brightness_page() -> GtkBox {
     page.append(&page_title("Brightness"));
 
     let current = command_output("brightnessctl", &["-m"])
-        .and_then(|value| value.split(',').nth(4)?.trim_end_matches('%').parse::<f64>().ok())
+        .and_then(|value| value.split(',').nth(3)?.trim_end_matches('%').parse::<f64>().ok())
         .unwrap_or(60.0);
 
     let brightness = Scale::with_range(Orientation::Horizontal, 1.0, 100.0, 1.0);
@@ -1005,6 +1009,7 @@ fn create_bar(
         battery_icon,
         battery_label,
         clock,
+        window,
         workspace_buttons,
         popover,
         popup_stack: stack,
@@ -1070,6 +1075,72 @@ fn main() -> gtk::glib::ExitCode {
         }
 
         let bars = Rc::new(RefCell::new(bars));
+
+        // GDK exposes monitors as a live GListModel. Its items-changed
+        // notification covers both hotplug and removal; shared services stay
+        // alive while only the affected output's bar is created or destroyed.
+        let output_bars = bars.clone();
+        let output_app = app.clone();
+        let output_media_commands = media_commands.clone();
+        monitor_model.connect_items_changed(move |model, _, _, _| {
+            let mut live_connectors = HashSet::new();
+            let mut additions = Vec::new();
+
+            for index in 0..model.n_items() {
+                let Some(object) = model.item(index) else {
+                    continue;
+                };
+                let Ok(monitor) = object.downcast::<gtk::gdk::Monitor>() else {
+                    continue;
+                };
+                let connector = monitor
+                    .connector()
+                    .map(|value| value.to_string())
+                    .unwrap_or_else(|| format!("monitor-{index}"));
+                live_connectors.insert(connector.clone());
+
+                let already_present = output_bars
+                    .borrow()
+                    .iter()
+                    .any(|bar| bar.connector == connector);
+                if !already_present {
+                    additions.push((monitor, connector));
+                }
+            }
+
+            for (monitor, connector) in additions {
+                let bar = create_bar(
+                    &output_app,
+                    &monitor,
+                    connector,
+                    output_media_commands.clone(),
+                );
+                if let Ok(state) = hyprland::query_state() {
+                    update_workspaces(&bar, &state);
+                }
+                output_bars.borrow_mut().push(bar);
+            }
+
+            let mut removed = Vec::new();
+            {
+                let mut current = output_bars.borrow_mut();
+                let mut retained = Vec::with_capacity(current.len());
+                for bar in current.drain(..) {
+                    if live_connectors.contains(&bar.connector) {
+                        retained.push(bar);
+                    } else {
+                        removed.push(bar);
+                    }
+                }
+                *current = retained;
+            }
+
+            for bar in removed {
+                bar.popover.popdown();
+                bar.window.close();
+            }
+        });
+
         if let Ok(initial_state) = hyprland::query_state() {
             for bar in bars.borrow().iter() {
                 update_workspaces(bar, &initial_state);
