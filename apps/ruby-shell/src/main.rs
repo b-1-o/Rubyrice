@@ -8,7 +8,8 @@ use chrono::Local;
 use gtk::prelude::*;
 use gtk::{
     Align, Application, ApplicationWindow, Box as GtkBox, Button, Calendar, CenterBox,
-    EventControllerScroll, Image, Label, MenuButton, Orientation, Picture, Popover, Scale, Stack,
+    DrawingArea, EventControllerMotion, EventControllerScroll, Image, Label, Orientation, Picture,
+    Popover, Scale, Stack,
 };
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use media::{MediaCommand, MediaInfo};
@@ -18,6 +19,7 @@ use std::{
     process::{Command, Stdio},
     rc::Rc,
     thread,
+    time::{Duration, Instant},
 };
 
 const APP_ID: &str = "dev.rubyrice.Shell";
@@ -52,24 +54,359 @@ struct BarWidgets {
     cpu: Label,
     ram: Label,
     gpu: Label,
-    battery_icon: Image,
+    battery_icon: DrawingArea,
     battery_label: Label,
     clock: Label,
-    workspace_buttons: Vec<Button>,
+    workspace_buttons: Vec<WorkspaceDot>,
     popover: Popover,
     popup_stack: Stack,
     launcher_search: gtk::SearchEntry,
     media: MediaUi,
 }
 
+struct WorkspaceDot {
+    button: Button,
+    area: DrawingArea,
+    width: Rc<Cell<f64>>,
+    active: Rc<Cell<bool>>,
+    occupied: Rc<Cell<bool>>,
+    urgent: Rc<Cell<bool>>,
+    hovered: Rc<Cell<bool>>,
+    animation_id: Rc<Cell<u64>>,
+}
+
+fn draw_outline_icon(cr: &gtk::cairo::Context, icon: &str, width: i32, height: i32) {
+    use std::f64::consts::{PI, TAU};
+
+    let side = width.min(height).max(1) as f64;
+    let scale = side / 24.0;
+    cr.translate((width as f64 - side) / 2.0, (height as f64 - side) / 2.0);
+    cr.scale(scale, scale);
+    cr.set_source_rgba(0.93, 0.94, 0.96, 0.94);
+    cr.set_line_width(1.65);
+    cr.set_line_cap(gtk::cairo::LineCap::Round);
+    cr.set_line_join(gtk::cairo::LineJoin::Round);
+
+    match icon {
+        "network-wireless-symbolic" | "wifi" => {
+            cr.arc(12.0, 14.0, 8.0, PI * 1.18, PI * 1.82);
+            cr.stroke().ok();
+            cr.arc(12.0, 14.0, 5.0, PI * 1.19, PI * 1.81);
+            cr.stroke().ok();
+            cr.arc(12.0, 18.0, 1.15, 0.0, TAU);
+            cr.fill().ok();
+        }
+        "bluetooth-symbolic" | "bluetooth" => {
+            cr.move_to(12.0, 2.5);
+            cr.line_to(12.0, 21.5);
+            cr.move_to(12.0, 2.5);
+            cr.line_to(19.0, 8.5);
+            cr.line_to(5.0, 17.0);
+            cr.move_to(12.0, 21.5);
+            cr.line_to(19.0, 15.5);
+            cr.line_to(5.0, 7.0);
+            cr.stroke().ok();
+        }
+        "display-brightness-symbolic" | "brightness" => {
+            cr.arc(12.0, 12.0, 4.2, 0.0, TAU);
+            cr.stroke().ok();
+            for angle in [0.0, PI / 4.0, PI / 2.0, 3.0 * PI / 4.0,
+                          PI, 5.0 * PI / 4.0, 3.0 * PI / 2.0, 7.0 * PI / 4.0] {
+                let inner = 7.3;
+                let outer = 10.3;
+                cr.move_to(12.0 + angle.cos() * inner, 12.0 + angle.sin() * inner);
+                cr.line_to(12.0 + angle.cos() * outer, 12.0 + angle.sin() * outer);
+            }
+            cr.stroke().ok();
+        }
+        "audio-volume-high-symbolic" | "audio-volume-low-symbolic"
+        | "audio-volume-muted-symbolic" | "sound" => {
+            cr.move_to(3.5, 9.0);
+            cr.line_to(7.0, 9.0);
+            cr.line_to(12.0, 5.0);
+            cr.line_to(12.0, 19.0);
+            cr.line_to(7.0, 15.0);
+            cr.line_to(3.5, 15.0);
+            cr.close_path();
+            cr.stroke().ok();
+            if !icon.contains("muted") {
+                cr.arc(12.0, 12.0, 5.5, -0.86, 0.86);
+                cr.stroke().ok();
+                cr.arc(12.0, 12.0, 8.3, -0.86, 0.86);
+                cr.stroke().ok();
+            } else {
+                cr.move_to(16.0, 9.0);
+                cr.line_to(21.0, 15.0);
+                cr.move_to(21.0, 9.0);
+                cr.line_to(16.0, 15.0);
+                cr.stroke().ok();
+            }
+        }
+        "preferences-system-notifications-symbolic" | "notifications" => {
+            cr.move_to(5.0, 17.0);
+            cr.curve_to(6.4, 15.8, 6.8, 14.2, 6.8, 11.0);
+            cr.curve_to(6.8, 7.6, 8.8, 5.0, 12.0, 5.0);
+            cr.curve_to(15.2, 5.0, 17.2, 7.6, 17.2, 11.0);
+            cr.curve_to(17.2, 14.2, 17.6, 15.8, 19.0, 17.0);
+            cr.close_path();
+            cr.stroke().ok();
+            cr.move_to(4.0, 18.0);
+            cr.line_to(20.0, 18.0);
+            cr.move_to(10.0, 20.0);
+            cr.curve_to(10.8, 21.4, 13.2, 21.4, 14.0, 20.0);
+            cr.stroke().ok();
+        }
+        "weather-few-clouds-symbolic" | "cloud" => {
+            cr.move_to(5.0, 18.0);
+            cr.curve_to(2.2, 17.5, 2.3, 13.2, 5.4, 12.4);
+            cr.curve_to(5.7, 8.2, 11.2, 6.8, 13.6, 10.0);
+            cr.curve_to(17.6, 8.8, 21.0, 11.4, 20.4, 15.0);
+            cr.curve_to(20.1, 17.0, 18.7, 18.0, 16.5, 18.0);
+            cr.close_path();
+            cr.stroke().ok();
+        }
+        "x-office-calendar-symbolic" | "calendar" => {
+            cr.move_to(5.0, 4.5);
+            cr.line_to(19.0, 4.5);
+            cr.curve_to(20.1, 4.5, 20.5, 5.0, 20.5, 6.1);
+            cr.line_to(20.5, 18.7);
+            cr.curve_to(20.5, 19.8, 20.0, 20.5, 19.0, 20.5);
+            cr.line_to(5.0, 20.5);
+            cr.curve_to(3.9, 20.5, 3.5, 19.8, 3.5, 18.7);
+            cr.line_to(3.5, 6.1);
+            cr.curve_to(3.5, 5.0, 4.0, 4.5, 5.0, 4.5);
+            cr.stroke().ok();
+            cr.move_to(8.0, 2.8);
+            cr.line_to(8.0, 7.0);
+            cr.move_to(16.0, 2.8);
+            cr.line_to(16.0, 7.0);
+            cr.move_to(4.0, 9.0);
+            cr.line_to(20.0, 9.0);
+            cr.move_to(8.0, 12.0);
+            cr.line_to(8.0, 12.1);
+            cr.move_to(12.0, 12.0);
+            cr.line_to(12.0, 12.1);
+            cr.move_to(16.0, 12.0);
+            cr.line_to(16.0, 12.1);
+            cr.move_to(8.0, 16.0);
+            cr.line_to(8.0, 16.1);
+            cr.move_to(12.0, 16.0);
+            cr.line_to(12.0, 16.1);
+            cr.move_to(16.0, 16.0);
+            cr.line_to(16.0, 16.1);
+            cr.stroke().ok();
+        }
+        "view-grid-symbolic" | "grid" => {
+            for (x, y) in [(4.0, 4.0), (14.0, 4.0), (4.0, 14.0), (14.0, 14.0)] {
+                cr.rectangle(x, y, 6.0, 6.0);
+            }
+            cr.stroke().ok();
+        }
+        "view-refresh-symbolic" | "refresh" => {
+            cr.arc(12.0, 12.0, 8.0, -2.3, 0.35);
+            cr.stroke().ok();
+            cr.move_to(18.0, 3.7);
+            cr.line_to(19.2, 8.0);
+            cr.line_to(15.0, 7.0);
+            cr.stroke().ok();
+        }
+        "media-playback-start-symbolic" | "play" => {
+            cr.move_to(8.0, 5.0);
+            cr.line_to(19.0, 12.0);
+            cr.line_to(8.0, 19.0);
+            cr.close_path();
+            cr.stroke().ok();
+        }
+        "media-playback-pause-symbolic" | "pause" => {
+            cr.move_to(8.0, 5.0);
+            cr.line_to(8.0, 19.0);
+            cr.move_to(16.0, 5.0);
+            cr.line_to(16.0, 19.0);
+            cr.stroke().ok();
+        }
+        "media-skip-backward-symbolic" | "previous" => {
+            cr.move_to(6.0, 5.0);
+            cr.line_to(6.0, 19.0);
+            cr.move_to(18.0, 5.0);
+            cr.line_to(9.0, 12.0);
+            cr.line_to(18.0, 19.0);
+            cr.close_path();
+            cr.stroke().ok();
+        }
+        "media-skip-forward-symbolic" | "next" => {
+            cr.move_to(18.0, 5.0);
+            cr.line_to(18.0, 19.0);
+            cr.move_to(6.0, 5.0);
+            cr.line_to(15.0, 12.0);
+            cr.line_to(6.0, 19.0);
+            cr.close_path();
+            cr.stroke().ok();
+        }
+        "media-seek-backward-symbolic" | "seek-back" => {
+            cr.arc(12.0, 12.0, 7.0, 0.0, TAU);
+            cr.stroke().ok();
+            cr.move_to(12.0, 8.0);
+            cr.line_to(9.0, 12.0);
+            cr.line_to(12.0, 16.0);
+            cr.move_to(16.0, 8.0);
+            cr.line_to(13.0, 12.0);
+            cr.line_to(16.0, 16.0);
+            cr.stroke().ok();
+        }
+        "media-seek-forward-symbolic" | "seek-forward" => {
+            cr.arc(12.0, 12.0, 7.0, 0.0, TAU);
+            cr.stroke().ok();
+            cr.move_to(8.0, 8.0);
+            cr.line_to(11.0, 12.0);
+            cr.line_to(8.0, 16.0);
+            cr.move_to(12.0, 8.0);
+            cr.line_to(15.0, 12.0);
+            cr.line_to(12.0, 16.0);
+            cr.stroke().ok();
+        }
+        "battery-full-symbolic" | "battery-good-symbolic" | "battery-medium-symbolic"
+        | "battery-low-symbolic" | "battery-full-charging-symbolic" | "battery" => {
+            cr.rectangle(3.0, 7.0, 17.0, 10.0);
+            cr.stroke().ok();
+            cr.rectangle(20.0, 10.0, 1.5, 4.0);
+            cr.stroke().ok();
+            cr.move_to(6.0, 10.0);
+            cr.line_to(6.0, 14.0);
+            cr.move_to(9.0, 10.0);
+            cr.line_to(9.0, 14.0);
+            cr.stroke().ok();
+        }
+        _ => {
+            cr.arc(12.0, 12.0, 8.0, 0.0, TAU);
+            cr.stroke().ok();
+            cr.arc(12.0, 12.0, 1.1, 0.0, TAU);
+            cr.fill().ok();
+        }
+    }
+}
+
+fn outline_icon(icon: &str, size: i32) -> DrawingArea {
+    let area = DrawingArea::new();
+    area.set_content_width(size);
+    area.set_content_height(size);
+    let name = icon.to_string();
+    area.set_draw_func(move |_, cr, width, height| draw_outline_icon(cr, &name, width, height));
+    area
+}
+
 fn icon_button(icon: &str, tooltip: &str) -> Button {
-    let image = Image::from_icon_name(icon);
-    image.set_pixel_size(16);
+    let image = outline_icon(icon, 17);
     let button = Button::new();
     button.set_child(Some(&image));
     button.add_css_class("ruby-icon-button");
     button.set_tooltip_text(Some(tooltip));
     button
+}
+
+fn workspace_dot(id: i64) -> WorkspaceDot {
+    let button = Button::new();
+    button.add_css_class("ruby-workspace-dot");
+    button.set_tooltip_text(Some(&format!("Workspace {id}")));
+
+    let width = Rc::new(Cell::new(7.0));
+    let active = Rc::new(Cell::new(false));
+    let occupied = Rc::new(Cell::new(false));
+    let urgent = Rc::new(Cell::new(false));
+    let hovered = Rc::new(Cell::new(false));
+    let animation_id = Rc::new(Cell::new(0_u64));
+
+    let area = DrawingArea::new();
+    area.set_content_width(7);
+    area.set_content_height(22);
+    {
+        let width = width.clone();
+        let active = active.clone();
+        let occupied = occupied.clone();
+        let urgent = urgent.clone();
+        let hovered = hovered.clone();
+        area.set_draw_func(move |_, cr, w, h| {
+            let pill_width = width.get().min(w as f64).max(3.0);
+            let pill_height = if active.get() { 6.0 } else { 5.0 };
+            let x = (w as f64 - pill_width) / 2.0;
+            let y = (h as f64 - pill_height) / 2.0;
+            let radius = pill_height / 2.0;
+
+            let color = if urgent.get() {
+                (0.96, 0.43, 0.47, 0.98)
+            } else if active.get() {
+                (0.96, 0.96, 0.98, 0.98)
+            } else if hovered.get() {
+                (0.88, 0.89, 0.92, 0.78)
+            } else if occupied.get() {
+                (0.88, 0.89, 0.92, 0.48)
+            } else {
+                (0.88, 0.89, 0.92, 0.27)
+            };
+
+            cr.set_source_rgba(color.0, color.1, color.2, color.3);
+            cr.new_sub_path();
+            cr.arc(x + radius, y + radius, radius, std::f64::consts::PI, 3.0 * std::f64::consts::PI / 2.0);
+            cr.arc(x + pill_width - radius, y + radius, radius, 3.0 * std::f64::consts::PI / 2.0, 0.0);
+            cr.arc(x + pill_width - radius, y + pill_height - radius, radius, 0.0, std::f64::consts::PI / 2.0);
+            cr.arc(x + radius, y + pill_height - radius, radius, std::f64::consts::PI / 2.0, std::f64::consts::PI);
+            cr.close_path();
+            cr.fill().ok();
+        });
+    }
+    button.set_child(Some(&area));
+
+    let motion = EventControllerMotion::new();
+    {
+        let hovered = hovered.clone();
+        let area = area.clone();
+        motion.connect_enter(move |_, _, _| {
+            hovered.set(true);
+            area.queue_draw();
+        });
+    }
+    {
+        let hovered = hovered.clone();
+        let area = area.clone();
+        motion.connect_leave(move |_| {
+            hovered.set(false);
+            area.queue_draw();
+        });
+    }
+    button.add_controller(motion);
+
+    WorkspaceDot { button, area, width, active, occupied, urgent, hovered, animation_id }
+}
+
+fn animate_workspace_dot(dot: &WorkspaceDot, target: f64) {
+    let from = dot.width.get();
+    if (from - target).abs() < 0.4 {
+        return;
+    }
+
+    let generation = dot.animation_id.get().wrapping_add(1);
+    dot.animation_id.set(generation);
+    let width = dot.width.clone();
+    let area = dot.area.clone();
+    let animation_id = dot.animation_id.clone();
+    let started = Instant::now();
+
+    gtk::glib::timeout_add_local(Duration::from_millis(16), move || {
+        if animation_id.get() != generation {
+            return gtk::glib::ControlFlow::Break;
+        }
+        let progress = (started.elapsed().as_secs_f64() / 0.22).clamp(0.0, 1.0);
+        let eased = 1.0 - (1.0 - progress).powi(3);
+        let value = from + (target - from) * eased;
+        width.set(value);
+        area.set_content_width(value.ceil() as i32);
+        area.queue_draw();
+
+        if progress >= 1.0 {
+            gtk::glib::ControlFlow::Break
+        } else {
+            gtk::glib::ControlFlow::Continue
+        }
+    });
 }
 
 fn run_command(program: &str, args: &[&str]) {
@@ -727,8 +1064,7 @@ fn build_control_center_page(stack: &Stack) -> GtkBox {
     for (index, (page_name, icon_name, title)) in tiles.into_iter().enumerate() {
         let button = Button::new();
         let inner = GtkBox::new(Orientation::Horizontal, 9);
-        let icon = Image::from_icon_name(icon_name);
-        icon.set_pixel_size(18);
+        let icon = outline_icon(icon_name, 19);
         let label = Label::new(Some(title));
         label.set_halign(Align::Start);
         inner.append(&icon);
@@ -748,15 +1084,12 @@ fn build_control_center_page(stack: &Stack) -> GtkBox {
     page
 }
 
-fn build_popup(
-    cloud: &MenuButton,
-    media_commands: Sender<MediaCommand>,
-) -> (Popover, Stack, MediaUi, gtk::SearchEntry) {
+fn build_popup(media_commands: Sender<MediaCommand>) -> (Popover, Stack, MediaUi, gtk::SearchEntry) {
     let popover = Popover::new();
     popover.set_autohide(true);
     popover.set_has_arrow(false);
     popover.set_position(gtk::PositionType::Bottom);
-    popover.set_width_request(360);
+    popover.set_width_request(340);
     popover.add_css_class("ruby-popup");
 
     let root = GtkBox::new(Orientation::Vertical, 0);
@@ -810,13 +1143,35 @@ fn build_popup(
     root.append(&navigation);
     root.append(&stack);
     popover.set_child(Some(&root));
-    cloud.set_popover(Some(&popover));
 
     (popover, stack, media_ui, launcher_search)
 }
 
-fn show_page(popover: &Popover, stack: &Stack, page: &str) {
+fn anchor_popover<A: IsA<gtk::Widget>, H: IsA<gtk::Widget>>(
+    popover: &Popover,
+    anchor: &A,
+    host: &H,
+) {
+    if let Some(bounds) = anchor.compute_bounds(host) {
+        let rect = gtk::gdk::Rectangle::new(
+            bounds.x().round() as i32,
+            bounds.y().round() as i32,
+            bounds.width().round() as i32,
+            bounds.height().round() as i32,
+        );
+        popover.set_pointing_to(Some(&rect));
+    }
+}
+
+fn show_page<A: IsA<gtk::Widget>, H: IsA<gtk::Widget>>(
+    popover: &Popover,
+    stack: &Stack,
+    page: &str,
+    anchor: &A,
+    host: &H,
+) {
     stack.set_visible_child_name(page);
+    anchor_popover(popover, anchor, host);
     if !popover.is_visible() {
         popover.popup();
     }
@@ -912,25 +1267,19 @@ fn update_media(ui: &MediaUi, state: Option<&MediaInfo>) {
 fn update_workspaces(bar: &BarWidgets, state: &hyprland::HyprState) {
     let active = state.active_workspace(&bar.connector).unwrap_or(0);
 
-    for (index, button) in bar.workspace_buttons.iter().enumerate() {
+    for (index, dot) in bar.workspace_buttons.iter().enumerate() {
         let id = bar.first_workspace + index as i64;
-        if active == id {
-            button.add_css_class("ruby-workspace-active");
-        } else {
-            button.remove_css_class("ruby-workspace-active");
-        }
-
         let workspace = state.workspace(id, &bar.connector);
-        if workspace.is_some_and(|entry| entry.windows > 0) {
-            button.add_css_class("ruby-workspace-occupied");
-        } else {
-            button.remove_css_class("ruby-workspace-occupied");
-        }
-        if workspace.is_some_and(|entry| entry.urgent) {
-            button.add_css_class("ruby-workspace-urgent");
-        } else {
-            button.remove_css_class("ruby-workspace-urgent");
-        }
+        let focused = active == id;
+        let occupied = workspace.is_some_and(|entry| entry.windows > 0);
+        let urgent = workspace.is_some_and(|entry| entry.urgent);
+
+        dot.active.set(focused);
+        dot.occupied.set(occupied);
+        dot.urgent.set(urgent);
+        dot.button.set_tooltip_text(Some(&format!("Workspace {id}")));
+        animate_workspace_dot(dot, if focused { 22.4 } else { 7.0 });
+        dot.area.queue_draw();
     }
 }
 
@@ -987,16 +1336,15 @@ fn create_bar(
 
     for index in 0..3 {
         let id = first_workspace + index;
-        let button = Button::with_label(&id.to_string());
-        button.add_css_class("ruby-workspace");
-        button.set_tooltip_text(Some(&format!("Workspace {id}")));
+        let dot = workspace_dot(id);
+        let button = dot.button.clone();
         button.connect_clicked(move |_| {
             if let Err(error) = hyprland::dispatch_workspace(id) {
                 eprintln!("RubyShell: cannot switch to workspace {id}: {error}");
             }
         });
-        workspace_box.append(&button);
-        workspace_buttons.push(button);
+        workspace_box.append(&dot.button);
+        workspace_buttons.push(dot);
     }
     start.append(&workspace_box);
 
@@ -1006,32 +1354,25 @@ fn create_bar(
     let clock = Label::new(Some("—:— Mon 00"));
     clock.add_css_class("ruby-clock");
 
-    let cloud_image = Image::from_icon_name("weather-few-clouds-symbolic");
-    cloud_image.set_pixel_size(17);
-    let cloud = MenuButton::new();
-    cloud.set_child(Some(&cloud_image));
-    cloud.set_has_frame(false);
-    cloud.set_always_show_arrow(false);
-    cloud.add_css_class("ruby-icon-button");
-    cloud.set_tooltip_text(Some("Weather · scroll to switch to calendar"));
+    let cloud = icon_button("weather-few-clouds-symbolic", "Weather · scroll to switch to calendar");
     center.append(&clock);
     center.append(&cloud);
 
-    let (popover, stack, media_ui, launcher_search) = build_popup(&cloud, media_commands);
+    let (popover, stack, media_ui, launcher_search) = build_popup(media_commands);
+    popover.set_parent(&layout);
 
-    let cloud_click = gtk::GestureClick::new();
-    cloud_click.set_propagation_phase(gtk::PropagationPhase::Capture);
-    let cloud_stack = stack.downgrade();
-    cloud_click.connect_pressed(move |_, _, _, _| {
-        if let Some(stack) = cloud_stack.upgrade() {
-            stack.set_visible_child_name("weather");
-        }
+    let cloud_popover = popover.clone();
+    let cloud_stack = stack.clone();
+    let cloud_host = layout.clone();
+    cloud.connect_clicked(move |button| {
+        show_page(&cloud_popover, &cloud_stack, "weather", button, &cloud_host);
     });
-    cloud.add_controller(cloud_click);
 
     let scroll = EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
     let scroll_popover = popover.downgrade();
     let scroll_stack = stack.downgrade();
+    let scroll_anchor = cloud.clone();
+    let scroll_host = layout.clone();
     scroll.connect_scroll(move |_, _, dy| {
         if dy.abs() > 0.0 {
             if let (Some(popover), Some(stack)) = (scroll_popover.upgrade(), scroll_stack.upgrade()) {
@@ -1041,6 +1382,7 @@ fn create_bar(
                     "calendar"
                 };
                 stack.set_visible_child_name(next);
+                anchor_popover(&popover, &scroll_anchor, &scroll_host);
                 if !popover.is_visible() {
                     popover.popup();
                 }
@@ -1050,7 +1392,7 @@ fn create_bar(
     });
     cloud.add_controller(scroll);
 
-    // Right: system controls. All pages are hosted by the same fixed cloud-anchored popover.
+    // Right: system controls. The shared panel tracks the icon that opened it.
     let end = GtkBox::new(Orientation::Horizontal, 4);
     end.set_margin_end(12);
 
@@ -1058,27 +1400,29 @@ fn create_bar(
     wifi.connect_clicked({
         let popover = popover.clone();
         let stack = stack.clone();
-        move |_| show_page(&popover, &stack, "network")
+        let host = layout.clone();
+        move |button| show_page(&popover, &stack, "network", button, &host)
     });
 
     let bluetooth = icon_button("bluetooth-symbolic", "Bluetooth");
     bluetooth.connect_clicked({
         let popover = popover.clone();
         let stack = stack.clone();
-        move |_| show_page(&popover, &stack, "bluetooth")
+        let host = layout.clone();
+        move |button| show_page(&popover, &stack, "bluetooth", button, &host)
     });
 
     let brightness = icon_button("display-brightness-symbolic", "Brightness");
     brightness.connect_clicked({
         let popover = popover.clone();
         let stack = stack.clone();
-        move |_| show_page(&popover, &stack, "brightness")
+        let host = layout.clone();
+        move |button| show_page(&popover, &stack, "brightness", button, &host)
     });
 
     let battery = GtkBox::new(Orientation::Horizontal, 4);
     battery.add_css_class("ruby-battery");
-    let battery_icon = Image::from_icon_name("battery-full-symbolic");
-    battery_icon.set_pixel_size(15);
+    let battery_icon = outline_icon("battery-full-symbolic", 15);
     let battery_label = Label::new(Some("—"));
     battery_label.add_css_class("ruby-stat");
     battery.append(&battery_icon);
@@ -1089,20 +1433,23 @@ fn create_bar(
     volume.connect_clicked({
         let popover = popover.clone();
         let stack = stack.clone();
-        move |_| show_page(&popover, &stack, "sound")
+        let host = layout.clone();
+        move |button| show_page(&popover, &stack, "sound", button, &host)
     });
 
     media_ui.trigger.connect_clicked({
         let popover = popover.clone();
         let stack = stack.clone();
-        move |_| show_page(&popover, &stack, "media")
+        let host = layout.clone();
+        move |button| show_page(&popover, &stack, "media", button, &host)
     });
 
     let notifications = icon_button("preferences-system-notifications-symbolic", "Notifications");
     notifications.connect_clicked({
         let popover = popover.clone();
         let stack = stack.clone();
-        move |_| show_page(&popover, &stack, "notifications")
+        let host = layout.clone();
+        move |button| show_page(&popover, &stack, "notifications", button, &host)
     });
 
     end.append(&wifi);
@@ -1111,6 +1458,9 @@ fn create_bar(
     end.append(&volume);
     end.append(&media_ui.trigger);
     end.append(&notifications);
+
+    // The keyboard shortcut opens the same panel at the first right-side control.
+    anchor_popover(&popover, &wifi, &layout);
 
     layout.set_start_widget(Some(&start));
     layout.set_center_widget(Some(&center));
@@ -1317,18 +1667,11 @@ fn main() -> gtk::glib::ExitCode {
 
                 match metrics.battery_percent {
                     Some(percent) => {
-                        let icon = if metrics.battery_charging {
-                            "battery-full-charging-symbolic"
-                        } else if percent <= 15 {
-                            "battery-low-symbolic"
-                        } else if percent <= 45 {
-                            "battery-medium-symbolic"
-                        } else if percent <= 75 {
-                            "battery-good-symbolic"
+                        bar.battery_icon.set_tooltip_text(Some(if metrics.battery_charging {
+                            "Battery charging"
                         } else {
-                            "battery-full-symbolic"
-                        };
-                        bar.battery_icon.set_icon_name(Some(icon));
+                            "Battery"
+                        }));
                         bar.battery_label.set_text(&format!("{percent}%"));
                         bar.battery_icon.set_visible(true);
                         bar.battery_label.set_visible(true);
