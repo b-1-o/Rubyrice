@@ -29,6 +29,7 @@ sudo pacman -Syu --needed \
     networkmanager \
     bluez \
     bluez-utils \
+    intel-gpu-tools \
     pipewire \
     pipewire-audio \
     pipewire-pulse \
