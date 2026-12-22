@@ -6,6 +6,8 @@ pub struct Metrics {
     pub ram_used_gib: f64,
     pub ram_total_gib: f64,
     pub gpu_percent: Option<f64>,
+    pub battery_percent: Option<u8>,
+    pub battery_charging: bool,
 }
 
 #[derive(Default)]
@@ -18,7 +20,15 @@ impl Sampler {
         let (cpu_percent, current_cpu) = read_cpu(self.previous_cpu);
         self.previous_cpu = current_cpu;
         let (ram_used_gib, ram_total_gib) = read_memory();
-        Metrics { cpu_percent, ram_used_gib, ram_total_gib, gpu_percent: read_gpu_busy() }
+        let (battery_percent, battery_charging) = read_battery();
+        Metrics {
+            cpu_percent,
+            ram_used_gib,
+            ram_total_gib,
+            gpu_percent: read_gpu_busy(),
+            battery_percent,
+            battery_charging,
+        }
     }
 }
 
@@ -66,4 +76,28 @@ fn read_gpu_busy() -> Option<f64> {
         }
     }
     None
+}
+
+fn read_battery() -> (Option<u8>, bool) {
+    let Ok(entries) = fs::read_dir("/sys/class/power_supply") else {
+        return (None, false);
+    };
+
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let kind = fs::read_to_string(path.join("type")).unwrap_or_default();
+        if kind.trim() != "Battery" {
+            continue;
+        }
+
+        let percent = fs::read_to_string(path.join("capacity"))
+            .ok()
+            .and_then(|value| value.trim().parse::<u8>().ok())
+            .map(|value| value.min(100));
+        let status = fs::read_to_string(path.join("status")).unwrap_or_default();
+        let charging = matches!(status.trim(), "Charging" | "Full");
+        return (percent, charging);
+    }
+
+    (None, false)
 }

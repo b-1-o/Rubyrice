@@ -48,6 +48,8 @@ struct BarWidgets {
     cpu: Label,
     ram: Label,
     gpu: Label,
+    battery_icon: Image,
+    battery_label: Label,
     clock: Label,
     workspace_buttons: Vec<Button>,
     popover: Popover,
@@ -951,6 +953,16 @@ fn create_bar(
         move |_| show_page(&popover, &stack, "brightness")
     });
 
+    let battery = GtkBox::new(Orientation::Horizontal, 4);
+    battery.add_css_class("ruby-battery");
+    let battery_icon = Image::from_icon_name("battery-full-symbolic");
+    battery_icon.set_pixel_size(15);
+    let battery_label = Label::new(Some("—"));
+    battery_label.add_css_class("ruby-stat");
+    battery.append(&battery_icon);
+    battery.append(&battery_label);
+    end.append(&battery);
+
     let volume = icon_button("audio-volume-high-symbolic", "Volume");
     volume.connect_clicked({
         let popover = popover.clone();
@@ -990,6 +1002,8 @@ fn create_bar(
         cpu,
         ram,
         gpu,
+        battery_icon,
+        battery_label,
         clock,
         workspace_buttons,
         popover,
@@ -1109,6 +1123,30 @@ fn main() -> gtk::glib::ExitCode {
                     .map(|value| format!("GPU {:.0}%", value))
                     .unwrap_or_else(|| "GPU —".to_string()));
                 bar.clock.set_text(&clock_text);
+
+                match metrics.battery_percent {
+                    Some(percent) => {
+                        let icon = if metrics.battery_charging {
+                            "battery-full-charging-symbolic"
+                        } else if percent <= 15 {
+                            "battery-low-symbolic"
+                        } else if percent <= 45 {
+                            "battery-medium-symbolic"
+                        } else if percent <= 75 {
+                            "battery-good-symbolic"
+                        } else {
+                            "battery-full-symbolic"
+                        };
+                        bar.battery_icon.set_icon_name(Some(icon));
+                        bar.battery_label.set_text(&format!("{percent}%"));
+                        bar.battery_icon.set_visible(true);
+                        bar.battery_label.set_visible(true);
+                    }
+                    None => {
+                        bar.battery_icon.set_visible(false);
+                        bar.battery_label.set_visible(false);
+                    }
+                }
             }
             gtk::glib::ControlFlow::Continue
         });
