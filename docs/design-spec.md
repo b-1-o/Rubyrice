@@ -20,7 +20,7 @@ This document records the agreed product and interaction requirements. Treat it 
 - Clock format must be configurable between 12-hour and 24-hour time.
 - Compact date format: time + abbreviated weekday + day of month, e.g. `3:15 Mon 21` (locale-aware weekday abbreviation).
 - Cloud icon opens the weather forecast.
-- The cloud/calendar hover-and-scroll gesture is not fully specified yet; confirm exact behavior before implementation.
+- The cloud icon opens the weather page; while hovering it, scrolling toggles between weather and calendar.
 - Right region: network/Wi-Fi, Bluetooth, brightness, audio/volume, notifications and other agreed system status.
 - Show the same complete system-only bar on both monitors; each monitor has its own independent workspace state.
 - Do not show running application icons or task buttons in the bar. Keep it exclusively for system status and controls.
