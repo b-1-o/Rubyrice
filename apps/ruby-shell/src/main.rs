@@ -15,7 +15,8 @@ use std::{
     cell::{Cell, RefCell},
     process::{Command, Stdio},
     rc::Rc,
-    sync::mpsc,
+    sync::mpsc::{self, TryRecvError},
+    thread,
     time::Duration,
 };
 
@@ -99,12 +100,229 @@ fn make_page() -> GtkBox {
     page
 }
 
+fn weather_city_path() -> Option<std::path::PathBuf> {
+    let base = std::env::var_os("XDG_CONFIG_HOME")
+        .map(std::path::PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|home| std::path::PathBuf::from(home).join(".config")))?;
+    Some(base.join("rubyrice").join("weather-city"))
+}
+
+fn load_weather_city() -> String {
+    weather_city_path()
+        .and_then(|path| std::fs::read_to_string(path).ok())
+        .unwrap_or_default()
+        .trim()
+        .to_string()
+}
+
+fn save_weather_city(city: &str) -> Result<(), String> {
+    let path = weather_city_path().ok_or("Cannot determine the config directory")?;
+    let parent = path.parent().ok_or("Invalid weather config path")?;
+    std::fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+    std::fs::write(path, city.trim()).map_err(|error| error.to_string())
+}
+
+fn weather_code_text(code: i64) -> &'static str {
+    match code {
+        0 => "Clear",
+        1 => "Mainly clear",
+        2 => "Partly cloudy",
+        3 => "Overcast",
+        45 | 48 => "Fog",
+        51 | 53 | 55 | 56 | 57 => "Drizzle",
+        61 | 63 | 65 | 66 | 67 => "Rain",
+        71 | 73 | 75 | 77 => "Snow",
+        80 | 81 | 82 => "Rain showers",
+        85 | 86 => "Snow showers",
+        95 | 96 | 99 => "Thunderstorm",
+        _ => "Weather unavailable",
+    }
+}
+
+fn fetch_weather(city: &str) -> Result<String, String> {
+    let geocoding = Command::new("curl")
+        .args([
+            "--fail", "--silent", "--show-error", "--max-time", "8", "--get",
+            "https://geocoding-api.open-meteo.com/v1/search",
+            "--data-urlencode", &format!("name={city}"),
+            "--data-urlencode", "count=1",
+            "--data-urlencode", "language=en",
+            "--data-urlencode", "format=json",
+        ])
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|error| format!("Cannot start curl: {error}"))?;
+
+    if !geocoding.status.success() {
+        return Err("Could not find this city. Check the name and connection.".into());
+    }
+
+    let location: serde_json::Value = serde_json::from_slice(&geocoding.stdout)
+        .map_err(|_| "Invalid geocoding response".to_string())?;
+    let result = location.get("results")
+        .and_then(|value| value.as_array())
+        .and_then(|value| value.first())
+        .ok_or_else(|| "City not found. Try a nearby city name.".to_string())?;
+
+    let latitude = result.get("latitude").and_then(|value| value.as_f64())
+        .ok_or_else(|| "Latitude is missing from the location result".to_string())?;
+    let longitude = result.get("longitude").and_then(|value| value.as_f64())
+        .ok_or_else(|| "Longitude is missing from the location result".to_string())?;
+    let place = result.get("name").and_then(|value| value.as_str()).unwrap_or(city);
+    let region = result.get("admin1").and_then(|value| value.as_str()).unwrap_or("");
+
+    let forecast = Command::new("curl")
+        .args([
+            "--fail", "--silent", "--show-error", "--max-time", "8", "--get",
+            "https://api.open-meteo.com/v1/forecast",
+            "--data-urlencode", &format!("latitude={latitude}"),
+            "--data-urlencode", &format!("longitude={longitude}"),
+            "--data-urlencode", "current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m",
+            "--data-urlencode", "daily=weather_code,temperature_2m_max,temperature_2m_min",
+            "--data-urlencode", "forecast_days=5",
+            "--data-urlencode", "timezone=auto",
+        ])
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|error| format!("Cannot start curl: {error}"))?;
+
+    if !forecast.status.success() {
+        return Err("Forecast service is unavailable. Try again later.".into());
+    }
+
+    let data: serde_json::Value = serde_json::from_slice(&forecast.stdout)
+        .map_err(|_| "Invalid forecast response".to_string())?;
+    let current = data.get("current").ok_or("Current conditions unavailable")?;
+    let temperature = current.get("temperature_2m").and_then(|value| value.as_f64())
+        .ok_or("Temperature unavailable")?;
+    let feels_like = current.get("apparent_temperature").and_then(|value| value.as_f64());
+    let humidity = current.get("relative_humidity_2m").and_then(|value| value.as_i64());
+    let wind = current.get("wind_speed_10m").and_then(|value| value.as_f64());
+    let code = current.get("weather_code").and_then(|value| value.as_i64()).unwrap_or(-1);
+
+    let mut summary = format!(
+        "{place}{region_suffix}  ·  {temperature:.0}°  ·  {}",
+        weather_code_text(code),
+        region_suffix = if region.is_empty() { String::new() } else { format!(", {region}") },
+    );
+    if let Some(value) = feels_like {
+        summary.push_str(&format!("\nFeels like {value:.0}°"));
+    }
+    if let Some(value) = humidity {
+        summary.push_str(&format!("  ·  Humidity {value}%"));
+    }
+    if let Some(value) = wind {
+        summary.push_str(&format!("  ·  Wind {value:.0} km/h"));
+    }
+
+    if let Some(daily) = data.get("daily") {
+        let dates = daily.get("time").and_then(|value| value.as_array());
+        let codes = daily.get("weather_code").and_then(|value| value.as_array());
+        let highs = daily.get("temperature_2m_max").and_then(|value| value.as_array());
+        let lows = daily.get("temperature_2m_min").and_then(|value| value.as_array());
+        if let (Some(dates), Some(codes), Some(highs), Some(lows)) = (dates, codes, highs, lows) {
+            for index in 0..dates.len().min(5) {
+                let date = dates[index].as_str().unwrap_or("");
+                let day = date.rsplit('-').next().unwrap_or(date);
+                let code = codes.get(index).and_then(|value| value.as_i64()).unwrap_or(-1);
+                let high = highs.get(index).and_then(|value| value.as_f64()).unwrap_or(0.0);
+                let low = lows.get(index).and_then(|value| value.as_f64()).unwrap_or(0.0);
+                summary.push_str(&format!(
+                    "\n{day}  ·  {}  ·  {:.0}° / {:.0}°",
+                    weather_code_text(code), high, low
+                ));
+            }
+        }
+    }
+
+    Ok(summary)
+}
+
 fn build_weather_page() -> GtkBox {
     let page = make_page();
     page.append(&page_title("Weather"));
-    page.append(&muted_label(
-        "Choose a city in RubyRice settings to enable the forecast.",
-    ));
+
+    let row = GtkBox::new(Orientation::Horizontal, 8);
+    let city = gtk::Entry::new();
+    city.set_hexpand(true);
+    city.set_placeholder_text(Some("City"));
+    let saved_city = load_weather_city();
+    if !saved_city.is_empty() {
+        city.set_text(&saved_city);
+    }
+
+    let refresh = icon_button("view-refresh-symbolic", "Refresh forecast");
+    row.append(&city);
+    row.append(&refresh);
+    page.append(&row);
+
+    let result = muted_label("Enter a city and press refresh.");
+    result.set_wrap(true);
+    result.set_halign(Align::Fill);
+    page.append(&result);
+
+    let busy = Rc::new(Cell::new(false));
+    refresh.connect_clicked({
+        let city = city.clone();
+        let result = result.clone();
+        let refresh = refresh.clone();
+        let busy = busy.clone();
+        move |_| {
+            if busy.replace(true) {
+                return;
+            }
+            let location = city.text().trim().to_string();
+            if location.is_empty() {
+                result.set_text("Enter a city first.");
+                busy.set(false);
+                return;
+            }
+            if let Err(error) = save_weather_city(&location) {
+                result.set_text(&format!("Cannot save city: {error}"));
+            }
+            result.set_text("Loading forecast…");
+            refresh.set_sensitive(false);
+
+            let (sender, receiver) = mpsc::channel();
+            thread::spawn(move || {
+                let response = fetch_weather(&location);
+                let _ = sender.send(response);
+            });
+
+            let result_weak = result.downgrade();
+            let refresh_weak = refresh.downgrade();
+            let busy = busy.clone();
+            gtk::glib::timeout_add_local(Duration::from_millis(120), move || {
+                match receiver.try_recv() {
+                    Ok(response) => {
+                        if let Some(label) = result_weak.upgrade() {
+                            match response {
+                                Ok(text) => label.set_text(&text),
+                                Err(error) => label.set_text(&error),
+                            }
+                        }
+                        if let Some(button) = refresh_weak.upgrade() {
+                            button.set_sensitive(true);
+                        }
+                        busy.set(false);
+                        gtk::glib::ControlFlow::Break
+                    }
+                    Err(TryRecvError::Disconnected) => {
+                        if let Some(label) = result_weak.upgrade() {
+                            label.set_text("Weather request ended unexpectedly.");
+                        }
+                        if let Some(button) = refresh_weak.upgrade() {
+                            button.set_sensitive(true);
+                        }
+                        busy.set(false);
+                        gtk::glib::ControlFlow::Break
+                    }
+                    Err(TryRecvError::Empty) => gtk::glib::ControlFlow::Continue,
+                }
+            });
+        }
+    });
+
     page
 }
 
