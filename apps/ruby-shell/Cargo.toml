@@ -5,6 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+async-channel.workspace = true
 gtk.workspace = true
 gtk4-layer-shell.workspace = true
 ruby-ui.workspace = true
