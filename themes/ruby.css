@@ -104,3 +104,58 @@
 .ruby-battery image {
     color: rgba(255,255,255,.86);
 }
+
+.ruby-greeter-scrim {
+    background-color: rgba(0, 0, 0, 0.12);
+}
+.ruby-greeter-card {
+    padding: 26px;
+    background-color: rgba(18, 18, 20, 0.34);
+    border: 1px solid rgba(255,255,255,.20);
+    border-radius: 23px;
+    color: rgba(255,255,255,.96);
+}
+.ruby-greeter-input {
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 12px;
+    background-color: rgba(255,255,255,.075);
+    border: 1px solid rgba(255,255,255,.15);
+    color: rgba(255,255,255,.96);
+    box-shadow: none;
+}
+.ruby-greeter-input:focus {
+    border-color: rgba(255,255,255,.34);
+    box-shadow: none;
+}
+.ruby-greeter-prompt {
+    color: rgba(255,255,255,.82);
+    font-size: 12px;
+}
+.ruby-greeter-status {
+    min-height: 16px;
+    color: rgba(255,255,255,.70);
+    font-size: 11px;
+}
+.ruby-greeter-actions {
+    padding: 7px;
+    border: 1px solid rgba(255,255,255,.17);
+    border-radius: 17px;
+    background-color: rgba(20,20,22,.48);
+}
+.ruby-greeter-icon {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background-color: transparent;
+    color: rgba(255,255,255,.94);
+    box-shadow: none;
+}
+.ruby-greeter-icon:hover {
+    background-color: rgba(255,255,255,.13);
+}
+.ruby-greeter-icon:disabled {
+    opacity: .28;
+}

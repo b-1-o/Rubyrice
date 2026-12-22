@@ -4,7 +4,7 @@ use greetd_ipc::{
 use std::{
     env,
     os::unix::net::UnixStream,
-    sync::mpsc::{self, Receiver, Sender},
+    sync::mpsc::{self, Sender},
     thread,
 };
 use zeroize::Zeroize;
@@ -29,10 +29,45 @@ fn read_response(stream: &mut UnixStream) -> Result<Response, String> {
     Response::read_from(stream).map_err(|error| error.to_string())
 }
 
-/// Starts a greetd authentication conversation on a worker thread.
-///
-/// Secrets are never logged or persisted. Each secret response is explicitly
-/// zeroized after the greetd IPC codec has written it to the socket.
+fn prompt(
+    stream: &mut UnixStream,
+    events: &Sender<AuthEvent>,
+    message: String,
+    secret: bool,
+) -> Result<(), String> {
+    let (answer_tx, answer_rx) = mpsc::channel();
+    events
+        .send(AuthEvent::Prompt {
+            message,
+            secret,
+            answer: answer_tx,
+        })
+        .map_err(|_| "Greeter UI closed".to_string())?;
+
+    let Some(mut answer) = answer_rx.recv().map_err(|_| "Greeter UI closed".to_string())? else {
+        let _ = send_request(stream, &Request::CancelSession);
+        return Err("Sign-in cancelled.".into());
+    };
+
+    let mut request = Request::PostAuthMessageResponse {
+        response: Some(answer.clone()),
+    };
+    let result = send_request(stream, &request);
+
+    // Erase both the user answer and the request's copy after the IPC write.
+    answer.zeroize();
+    if let Request::PostAuthMessageResponse {
+        response: Some(value),
+    } = &mut request
+    {
+        value.zeroize();
+    }
+
+    result
+}
+
+/// Starts a complete greetd PAM conversation on a worker thread.
+/// The GTK thread never blocks on IPC, and no secret is logged or persisted.
 pub fn start(username: String, events: Sender<AuthEvent>) {
     thread::Builder::new()
         .name("ruby-greeter-auth".into())
@@ -59,13 +94,13 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
                 }
             };
 
-            let create = Request::CreateSession {
+            let request = Request::CreateSession {
                 username: username.trim().to_string(),
             };
-            if let Err(error) = send_request(&mut stream, &create) {
-                let _ = events.send(AuthEvent::Failed(format!(
-                    "Cannot start login: {error}"
-                )));
+            if send_request(&mut stream, &request).is_err() {
+                let _ = events.send(AuthEvent::Failed(
+                    "Cannot start the login conversation.".into(),
+                ));
                 return;
             }
 
@@ -93,9 +128,9 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
                             ],
                         };
 
-                        if let Err(_) = send_request(&mut stream, &request) {
+                        if send_request(&mut stream, &request).is_err() {
                             let _ = events.send(AuthEvent::Failed(
-                                "Could not start the Hyprland session.".into(),
+                                "Could not request the Hyprland session.".into(),
                             ));
                             return;
                         }
@@ -111,7 +146,7 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
                             }
                             Ok(Response::AuthMessage { .. }) => {
                                 let _ = events.send(AuthEvent::Failed(
-                                    "Unexpected authentication prompt while starting the session.".into(),
+                                    "Unexpected prompt while starting the session.".into(),
                                 ));
                             }
                             Err(_) => {
@@ -123,75 +158,59 @@ pub fn start(username: String, events: Sender<AuthEvent>) {
                         return;
                     }
                     Response::AuthMessage {
-                        auth_message_type,
+                        auth_message_type: AuthMessageType::Info,
                         auth_message,
                     } => {
-                        match auth_message_type {
-                            AuthMessageType::Info | AuthMessageType::Error => {
-                                let _ = events.send(AuthEvent::Notice(auth_message));
-                                let request =
-                                    Request::PostAuthMessageResponse { response: None };
-                                if send_request(&mut stream, &request).is_err() {
-                                    let _ = events.send(AuthEvent::Failed(
-                                        "Could not continue the authentication conversation.".into(),
-                                    ));
-                                    return;
-                                }
-                            }
-                            AuthMessageType::Visible | AuthMessageType::Secret => {
-                                let secret = matches!(
-                                    auth_message_type,
-                                    AuthMessageType::Secret
-                                );
-                                let (answer_tx, answer_rx): (
-                                    Sender<Option<String>>,
-                                    Receiver<Option<String>>,
-                                ) = mpsc::channel();
-
-                                if events
-                                    .send(AuthEvent::Prompt {
-                                        message: auth_message,
-                                        secret,
-                                        answer: answer_tx,
-                                    })
-                                    .is_err()
-                                {
-                                    let cancel = Request::CancelSession;
-                                    let _ = send_request(&mut stream, &cancel);
-                                    return;
-                                }
-
-                                let Some(mut answer) = answer_rx.recv().ok().flatten() else {
-                                    let cancel = Request::CancelSession;
-                                    let _ = send_request(&mut stream, &cancel);
-                                    let _ = events.send(AuthEvent::Failed(
-                                        "Sign-in cancelled.".into(),
-                                    ));
-                                    return;
-                                };
-
-                                let mut request = Request::PostAuthMessageResponse {
-                                    response: Some(answer.clone()),
-                                };
-                                let result = send_request(&mut stream, &request);
-
-                                // Erase the original user answer and the request's
-                                // serialized field as soon as the write completes.
-                                answer.zeroize();
-                                if let Request::PostAuthMessageResponse {
-                                    response: Some(value),
-                                } = &mut request
-                                {
-                                    value.zeroize();
-                                }
-
-                                if result.is_err() {
-                                    let _ = events.send(AuthEvent::Failed(
-                                        "Could not send the authentication response.".into(),
-                                    ));
-                                    return;
-                                }
-                            }
+                        let _ = events.send(AuthEvent::Notice(auth_message));
+                        if send_request(
+                            &mut stream,
+                            &Request::PostAuthMessageResponse { response: None },
+                        )
+                        .is_err()
+                        {
+                            let _ = events.send(AuthEvent::Failed(
+                                "Could not continue authentication.".into(),
+                            ));
+                            return;
+                        }
+                    }
+                    Response::AuthMessage {
+                        auth_message_type: AuthMessageType::Error,
+                        auth_message,
+                    } => {
+                        let _ = events.send(AuthEvent::Notice(auth_message));
+                        if send_request(
+                            &mut stream,
+                            &Request::PostAuthMessageResponse { response: None },
+                        )
+                        .is_err()
+                        {
+                            let _ = events.send(AuthEvent::Failed(
+                                "Could not continue authentication.".into(),
+                            ));
+                            return;
+                        }
+                    }
+                    Response::AuthMessage {
+                        auth_message_type: AuthMessageType::Visible,
+                        auth_message,
+                    } => {
+                        if let Err(error) =
+                            prompt(&mut stream, &events, auth_message, false)
+                        {
+                            let _ = events.send(AuthEvent::Failed(error));
+                            return;
+                        }
+                    }
+                    Response::AuthMessage {
+                        auth_message_type: AuthMessageType::Secret,
+                        auth_message,
+                    } => {
+                        if let Err(error) =
+                            prompt(&mut stream, &events, auth_message, true)
+                        {
+                            let _ = events.send(AuthEvent::Failed(error));
+                            return;
                         }
                     }
                     Response::Error {
