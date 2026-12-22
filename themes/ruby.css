@@ -32,7 +32,7 @@
     border-color: rgba(255,255,255,.12);
 }
 .ruby-popup {
-    padding: 0; background-color: rgba(26,26,28,.92);
+    padding: 0; background-color: rgba(26,26,28,.72);
     border: 1px solid rgba(255,255,255,.16); border-radius: 18px;
     color: rgba(255,255,255,.96);
     box-shadow: 0 16px 42px rgba(0,0,0,.22);
@@ -110,7 +110,7 @@
 }
 .ruby-greeter-card {
     padding: 26px;
-    background-color: rgba(18, 18, 20, 0.34);
+    background-color: rgba(18, 18, 20, 0.52);
     border: 1px solid rgba(255,255,255,.20);
     border-radius: 23px;
     color: rgba(255,255,255,.96);
@@ -141,7 +141,7 @@
     padding: 7px;
     border: 1px solid rgba(255,255,255,.17);
     border-radius: 17px;
-    background-color: rgba(20,20,22,.48);
+    background-color: rgba(20,20,22,.56);
 }
 .ruby-greeter-icon {
     min-width: 40px;
