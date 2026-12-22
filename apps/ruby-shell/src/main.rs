@@ -81,6 +81,16 @@ fn command_output(program: &str, args: &[&str]) -> Option<String> {
     output.status.success().then(|| String::from_utf8_lossy(&output.stdout).trim().to_string())
 }
 
+fn command_status(program: &str, args: &[&str]) -> bool {
+    Command::new(program)
+        .args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .is_ok_and(|status| status.success())
+}
+
 fn page_title(text: &str) -> Label {
     let label = Label::new(Some(text));
     label.set_halign(Align::Start);
@@ -348,15 +358,38 @@ fn build_network_page() -> GtkBox {
 
     let wifi_state = command_output("nmcli", &["radio", "wifi"]);
     let enabled = wifi_state.as_deref() == Some("enabled");
-    let state_text = if enabled { "Wi-Fi enabled" } else if wifi_state.is_some() { "Wi-Fi disabled" } else { "NetworkManager unavailable" };
-    page.append(&muted_label(state_text));
+    let state = muted_label(if enabled {
+        "Wi-Fi enabled"
+    } else if wifi_state.is_some() {
+        "Wi-Fi disabled"
+    } else {
+        "NetworkManager unavailable"
+    });
+    page.append(&state);
 
     let toggle = Button::with_label(if enabled { "Turn Wi-Fi off" } else { "Turn Wi-Fi on" });
     toggle.add_css_class("ruby-action-button");
     toggle.set_halign(Align::Fill);
     toggle.set_sensitive(wifi_state.is_some());
-    toggle.connect_clicked(move |_| {
-        run_command("nmcli", &["radio", "wifi", if enabled { "off" } else { "on" }]);
+    toggle.connect_clicked({
+        let state = state.clone();
+        let toggle = toggle.clone();
+        move |_| {
+            let Some(current) = command_output("nmcli", &["radio", "wifi"]) else {
+                state.set_text("NetworkManager unavailable");
+                toggle.set_sensitive(false);
+                return;
+            };
+            let target = if current == "enabled" { "off" } else { "on" };
+            if !command_status("nmcli", &["radio", "wifi", target]) {
+                state.set_text("Could not change Wi-Fi state");
+                return;
+            }
+            let enabled = command_output("nmcli", &["radio", "wifi"])
+                .is_some_and(|value| value == "enabled");
+            state.set_text(if enabled { "Wi-Fi enabled" } else { "Wi-Fi disabled" });
+            toggle.set_label(if enabled { "Turn Wi-Fi off" } else { "Turn Wi-Fi on" });
+        }
     });
     page.append(&toggle);
 
@@ -371,23 +404,48 @@ fn build_network_page() -> GtkBox {
     page
 }
 
+fn bluetooth_powered() -> Option<bool> {
+    let output = command_output("bluetoothctl", &["show"])?;
+    Some(output.lines().any(|line| line.trim() == "Powered: yes"))
+}
+
 fn build_bluetooth_page() -> GtkBox {
     let page = make_page();
     page.append(&page_title("Bluetooth"));
 
-    let status = command_output("bluetoothctl", &["show"]);
-    let enabled = status.as_deref().is_some_and(|value| value.lines().any(|line| line.trim() == "Powered: yes"));
-    page.append(&muted_label(if status.is_some() {
-        if enabled { "Bluetooth enabled" } else { "Bluetooth disabled" }
-    } else {
-        "Bluetooth adapter unavailable"
-    }));
+    let powered = bluetooth_powered();
+    let state = muted_label(match powered {
+        Some(true) => "Bluetooth enabled",
+        Some(false) => "Bluetooth disabled",
+        None => "Bluetooth adapter unavailable",
+    });
+    page.append(&state);
 
-    let toggle = Button::with_label(if enabled { "Turn Bluetooth off" } else { "Turn Bluetooth on" });
+    let toggle = Button::with_label(if powered == Some(true) {
+        "Turn Bluetooth off"
+    } else {
+        "Turn Bluetooth on"
+    });
     toggle.add_css_class("ruby-action-button");
-    toggle.set_sensitive(status.is_some());
-    toggle.connect_clicked(move |_| {
-        run_command("bluetoothctl", &["power", if enabled { "off" } else { "on" }]);
+    toggle.set_sensitive(powered.is_some());
+    toggle.connect_clicked({
+        let state = state.clone();
+        let toggle = toggle.clone();
+        move |_| {
+            let Some(current) = bluetooth_powered() else {
+                state.set_text("Bluetooth adapter unavailable");
+                toggle.set_sensitive(false);
+                return;
+            };
+            let target = if current { "off" } else { "on" };
+            if !command_status("bluetoothctl", &["power", target]) {
+                state.set_text("Could not change Bluetooth state");
+                return;
+            }
+            let enabled = bluetooth_powered().unwrap_or(current);
+            state.set_text(if enabled { "Bluetooth enabled" } else { "Bluetooth disabled" });
+            toggle.set_label(if enabled { "Turn Bluetooth off" } else { "Turn Bluetooth on" });
+        }
     });
     page.append(&toggle);
     page
@@ -1266,13 +1324,16 @@ fn main() -> gtk::glib::ExitCode {
                         };
                         let first = bar.first_workspace;
                         let active = state.active_workspace(&bar.connector).unwrap_or(first);
-                        let current_index = (active - first).clamp(0, 2);
-                        let next_index = match command {
-                            commands::ShellCommand::WorkspacePrevious => (current_index + 2) % 3,
-                            commands::ShellCommand::WorkspaceNext => (current_index + 1) % 3,
-                            _ => current_index,
+                        let direction = if matches!(
+                            command,
+                            commands::ShellCommand::WorkspacePrevious
+                        ) {
+                            -1
+                        } else {
+                            1
                         };
-                        if let Err(error) = hyprland::dispatch_workspace(first + next_index) {
+                        let target = hyprland::adjacent_workspace(first, active, direction);
+                        if let Err(error) = hyprland::dispatch_workspace(target) {
                             eprintln!("RubyShell: workspace navigation failed: {error}");
                         }
                     }
