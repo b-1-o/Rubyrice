@@ -10,5 +10,3 @@ gtk4-layer-shell.workspace = true
 greetd_ipc.workspace = true
 zeroize.workspace = true
 ruby-ui.workspace = true
-greetd_ipc = { version = "0.10.3", features = ["sync-codec"] }
-zeroize = "1"
