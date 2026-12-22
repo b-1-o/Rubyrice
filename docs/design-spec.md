@@ -96,7 +96,7 @@ This document records the agreed product and interaction requirements. Treat it 
 - Preserve all existing user keybindings from the current Hyprland configuration.
 - Add `Super + X` for the Control Center unless the current full keybind inventory reveals an existing conflict. Resolve conflicts explicitly; never silently drop an existing shortcut.
 - Add Super+Space for the application launcher if that is not already the current binding; preserve the user's existing binding if it differs and confirm before changing it.
-- Add Super+Left and Super+Right for horizontal workspace navigation on the focused monitor, while preserving all existing shortcuts.
+- Add Super+Left and Super+Right for horizontal, monitor-local workspace navigation through RubyShell's command socket, preserving each monitor's 3-workspace range.
 - The installer must back up the user's keybind files before migration and provide rollback.
 
 ## Performance and architecture

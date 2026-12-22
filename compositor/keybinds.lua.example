@@ -1,9 +1,11 @@
 -- Merge into the existing 43PR Lua-style keybinds file.
--- mainMod and bind() must already be defined. Do not replace current binds.
-bind(mainMod .. " + LEFT", hl.dsp.focus({ workspace = "e-1" }))
-bind(mainMod .. " + RIGHT", hl.dsp.focus({ workspace = "e+1" }))
+-- mainMod and bind() must already be defined.
+-- Preserve existing bindings and check the full current keybind list before merging.
 
--- RubyShell quick settings and app launcher.
--- Check the full existing keybind list for conflicts before merging these.
+-- RubyShell handles monitor-local cycling across exactly three workspaces.
+bind(mainMod .. " + LEFT", hl.dsp.exec_cmd("ruby-shell workspace-prev"))
+bind(mainMod .. " + RIGHT", hl.dsp.exec_cmd("ruby-shell workspace-next"))
+
+-- Quick settings and app launcher.
 bind(mainMod .. " + X", hl.dsp.exec_cmd("ruby-shell toggle-control-center"))
 bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("ruby-shell toggle-launcher"))

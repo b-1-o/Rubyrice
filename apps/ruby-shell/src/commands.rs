@@ -106,3 +106,42 @@ pub fn start(sender: Sender<ShellCommand>) -> Result<(), String> {
 
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::ShellCommand;
+
+    #[test]
+    fn parses_control_center_command() {
+        assert!(matches!(
+            ShellCommand::parse("toggle-control-center"),
+            Some(ShellCommand::ToggleControlCenter)
+        ));
+    }
+
+    #[test]
+    fn parses_launcher_command() {
+        assert!(matches!(
+            ShellCommand::parse("toggle-launcher"),
+            Some(ShellCommand::ToggleLauncher)
+        ));
+    }
+
+    #[test]
+    fn parses_monitor_local_workspace_commands() {
+        assert!(matches!(
+            ShellCommand::parse("workspace-prev"),
+            Some(ShellCommand::WorkspacePrevious)
+        ));
+        assert!(matches!(
+            ShellCommand::parse("workspace-next"),
+            Some(ShellCommand::WorkspaceNext)
+        ));
+    }
+
+    #[test]
+    fn rejects_unknown_commands() {
+        assert!(ShellCommand::parse("reboot").is_none());
+        assert!(ShellCommand::parse("arbitrary-shell-command").is_none());
+    }
+}
