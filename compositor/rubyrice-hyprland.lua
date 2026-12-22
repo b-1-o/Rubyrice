@@ -55,12 +55,14 @@ hl.gesture({
 hl.layer_rule({
     match = { namespace = "^ruby-shell-bar$" },
     blur = true,
+    blur_popups = true,
     ignore_alpha = 0.18,
 })
 
 hl.layer_rule({
     match = { namespace = "^ruby-greeter-card$" },
     blur = true,
+    blur_popups = true,
     ignore_alpha = 0.12,
 })
 
