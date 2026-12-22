@@ -18,7 +18,6 @@ use std::{
     process::{Command, Stdio},
     rc::Rc,
     thread,
-    time::Duration,
 };
 
 const APP_ID: &str = "dev.rubyrice.Shell";
