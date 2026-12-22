@@ -1,6 +1,6 @@
+use async_channel::{Receiver, Sender, unbounded};
 use mpris::PlayerFinder;
 use std::{
-    sync::mpsc::{self, Receiver, Sender},
     thread,
     time::Duration,
 };
@@ -81,15 +81,15 @@ fn run_command(command: MediaCommand) {
 /// the D-Bus player handle is intentionally not Send/Sync. track_progress()
 /// waits for D-Bus events and produces a lightweight one-second progress tick.
 pub fn start() -> MediaBridge {
-    let (updates_tx, updates_rx) = mpsc::channel();
-    let (commands_tx, commands_rx) = mpsc::channel();
+    let (updates_tx, updates_rx) = unbounded();
+    let (commands_tx, commands_rx) = unbounded();
 
     thread::Builder::new()
         .name("ruby-mpris-events".into())
         .spawn(move || loop {
             let player = PlayerFinder::new().ok().and_then(|finder| finder.find_active().ok());
             let Some(player) = player else {
-                let _ = updates_tx.send(None);
+                if updates_tx.send_blocking(None).is_err() { return; }
                 thread::sleep(Duration::from_secs(2));
                 continue;
             };
@@ -105,14 +105,14 @@ pub fn start() -> MediaBridge {
             loop {
                 let tick = progress.tick();
                 let snapshot = read_snapshot(&player, tick.progress);
-                let _ = updates_tx.send(Some(snapshot));
+                if updates_tx.send_blocking(Some(snapshot)).is_err() { return; }
 
                 if tick.player_quit || !player.is_running() {
                     break;
                 }
             }
 
-            let _ = updates_tx.send(None);
+            if updates_tx.send_blocking(None).is_err() { return; }
             thread::sleep(Duration::from_millis(400));
         })
         .expect("failed to start MPRIS event worker");
@@ -120,7 +120,7 @@ pub fn start() -> MediaBridge {
     thread::Builder::new()
         .name("ruby-mpris-commands".into())
         .spawn(move || {
-            while let Ok(command) = commands_rx.recv() {
+            while let Ok(command) = commands_rx.recv_blocking() {
                 run_command(command);
             }
         })
