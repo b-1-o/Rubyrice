@@ -91,7 +91,20 @@ pub fn query_state() -> Result<HyprState, String> {
 }
 
 pub fn dispatch_workspace(id: i64) -> Result<(), String> {
+    if id <= 0 {
+        return Err(format!("Refusing invalid workspace ID: {id}"));
+    }
     request(&format!("dispatch workspace {id}")).map(|_| ())
+}
+
+pub fn adjacent_workspace(first: i64, active: i64, direction: i8) -> i64 {
+    let current_index = (active - first).clamp(0, 2);
+    let next_index = if direction < 0 {
+        (current_index + 2) % 3
+    } else {
+        (current_index + 1) % 3
+    };
+    first + next_index
 }
 
 /// Current RubyRice mapping: internal laptop panels use workspaces 4-6;
@@ -104,7 +117,7 @@ pub fn first_workspace_for(connector: &str) -> i64 {
 
 #[cfg(test)]
 mod tests {
-    use super::first_workspace_for;
+    use super::{adjacent_workspace, first_workspace_for};
 
     #[test]
     fn internal_panel_uses_four_to_six() {
@@ -119,6 +132,20 @@ mod tests {
     #[test]
     fn matching_is_case_insensitive() {
         assert_eq!(first_workspace_for("EDP-1"), 4);
+    }
+
+    #[test]
+    fn workspace_navigation_wraps_inside_each_monitor_range() {
+        assert_eq!(adjacent_workspace(4, 4, -1), 6);
+        assert_eq!(adjacent_workspace(4, 6, 1), 4);
+        assert_eq!(adjacent_workspace(1, 2, 1), 3);
+        assert_eq!(adjacent_workspace(1, 2, -1), 1);
+    }
+
+    #[test]
+    fn workspace_navigation_recovers_from_an_unexpected_active_id() {
+        assert_eq!(adjacent_workspace(4, 99, 1), 5);
+        assert_eq!(adjacent_workspace(4, -1, -1), 6);
     }
 }
 
